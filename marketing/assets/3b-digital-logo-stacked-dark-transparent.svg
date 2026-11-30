@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 720" width="900" height="720">
+  <title>3B Digital Academy</title>
+  <defs>
+    <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2C27A"/><stop offset="1" stop-color="#C4862F"/></linearGradient>
+    <linearGradient id="an" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E4490"/><stop offset="1" stop-color="#111A47"/></linearGradient>
+  </defs>
+  
+  <g transform="translate(450 300) scale(0.82) translate(-288 -195)"><g>
+    <path d="M40 62 H200 L128 152 A88 88 0 1 1 52 290" fill="none" stroke="url(#ag)" stroke-width="44" stroke-linejoin="bevel"/>
+    <path d="M352 40 V352 M330 62 H420 A66 66 0 0 1 420 194 H352 M352 194 H430 A68 68 0 0 1 430 330 H330" fill="none" stroke="#FFFFFF" stroke-width="44"/>
+    <rect x="244" y="232" width="15" height="58" rx="3" fill="url(#ag)"/>
+    <rect x="265" y="200" width="15" height="76" rx="3" fill="#FFFFFF"/>
+    <rect x="286" y="166" width="15" height="92" rx="3" fill="url(#ag)"/>
+    <rect x="307" y="128" width="15" height="110" rx="3" fill="#FFFFFF"/>
+    <path transform="translate(262 98) scale(1.15)" d="M0 0 L0 36 L9.5 27.5 L16 42 L22.5 39 L16 25 L28 25 Z" fill="url(#ag)" stroke="#0B1338" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>
+    <g fill="#FFFFFF" stroke="#0B1338" stroke-width="10" stroke-linejoin="round" paint-order="stroke">
+      <path d="M150 358 Q360 332 484 158 L497 171 Q376 348 150 358 Z"/>
+      <path d="M524 126 L504.5 180 L475.5 151 Z"/>
+    </g>
+  </g></g><text x="450" y="560" text-anchor="middle" font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="50" letter-spacing="15" fill="#FFFFFF">DIGITAL ACADEMY</text><g font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="22" letter-spacing="3.5" fill="#FFFFFF" text-anchor="middle">
+    <rect x="195.5" y="621.64" width="48" height="3" fill="#C4862F"/>
+    <rect x="656.5" y="621.64" width="48" height="3" fill="#C4862F"/>
+    <text x="450" y="630">BUILD <tspan fill="#C4862F">•</tspan> BELIEVE <tspan fill="#C4862F">•</tspan> BENEFIT</text>
+  </g>
+</svg>

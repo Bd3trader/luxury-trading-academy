@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة كورس التسويق | لوحة التحكم</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="marketing/assets/3b-digital-favicon.svg">
+<link rel="stylesheet" href="marketing/assets/mkt.css">
+<script>if (sessionStorage.getItem('adminLoggedIn') !== 'true') location.replace('admin.html');</script>
+<style>
+  header { background: var(--navy-900) url('marketing/assets/web-hero-dark.svg') left center / cover; color: #fff; }
+  .hdr { max-width: 1280px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .hdr img { height: 52px; }
+  .hdr .ttl { font-weight: 700; font-size: 1.05rem; }
+  .hdr .ttl small { display: block; color: #C9CFE6; font-weight: 400; font-size: .8rem; }
+  .hdr .spacer { flex: 1; }
+  .hdr .btn-ghost { color: #fff; border-color: rgba(255,255,255,.25); }
+  .tabs { max-width: 1280px; margin: 0 auto; padding: 0 24px; display: flex; gap: 4px; }
+  .tab { background: none; border: 0; color: #C9CFE6; padding: 12px 18px; cursor: pointer; font-weight: 600; border-bottom: 3px solid transparent; }
+  .tab.active { color: #fff; border-bottom-color: var(--gold-500); }
+  main { max-width: 1280px; margin: 0 auto; padding: 24px; }
+  .panel { display: none; } .panel.active { display: block; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat { padding: 20px; }
+  .stat b { display: block; font-family: var(--font-en); font-size: 2rem; color: var(--navy-800); line-height: 1.2; }
+  .stat span { color: var(--gray-500); font-size: .88rem; }
+  .stat.gold b { color: var(--gold-600); }
+  .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .toolbar h2 { font-size: 1.25rem; margin-left: auto; }
+  .toolbar .input { max-width: 280px; padding: 9px 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px 14px; text-align: right; border-bottom: 1px solid var(--gray-200); font-size: .9rem; vertical-align: middle; }
+  th { font-size: .78rem; color: var(--gray-500); font-weight: 600; background: #FAFBFD; }
+  tr:last-child td { border-bottom: 0; }
+  .tbl-wrap { overflow-x: auto; }
+  .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mini-bar { width: 90px; height: 6px; background: var(--gray-200); border-radius: 999px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 6px; }
+  .mini-bar i { display: block; height: 100%; background: var(--grad-gold); }
+  .empty { padding: 40px; text-align: center; color: var(--gray-500); }
+  .module-head td { background: var(--cream); font-weight: 700; color: var(--navy-700); font-size: .85rem; }
+  .creds { background: var(--navy-900); color: #fff; border-radius: 12px; padding: 18px; font-family: var(--font-en); direction: ltr; line-height: 2; }
+  .creds b { color: var(--gold-300); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .inline { display: flex; gap: 8px; } .inline input { flex: 1; }
+  .preview { aspect-ratio: 16/9; background: var(--navy-100); border-radius: 10px; overflow: hidden; margin-top: 8px; display: none; }
+  .preview iframe, .preview video { width: 100%; height: 100%; border: 0; }
+  .note { background: var(--gold-100); color: var(--gold-600); padding: 10px 14px; border-radius: 10px; font-size: .85rem; margin-bottom: 16px; }
+  @media (max-width: 800px) { .stats { grid-template-columns: 1fr 1fr; } .row2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr">
+    <img src="marketing/assets/3b-digital-logo-horizontal-dark-transparent.svg" alt="3B Digital Academy">
+    <div class="ttl">إدارة كورس التسويق<small>3B Digital Academy — المتدربين والدروس</small></div>
+    <div class="spacer"></div>
+    <a class="btn btn-ghost btn-sm" href="marketing/" target="_blank">صفحة دخول المتدربين ↗</a>
+    <a class="btn btn-ghost btn-sm" href="admin-panel.html">← لوحة 3B Trading</a>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="overview">الرئيسية</button>
+    <button class="tab" data-tab="students">المتدربين</button>
+    <button class="tab" data-tab="lessons">الدروس</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ═══ الرئيسية ═══ -->
+  <section class="panel active" id="panel-overview">
+    <div class="stats">
+      <div class="card stat"><b id="stStudents">—</b><span>إجمالي المتدربين</span></div>
+      <div class="card stat"><b id="stActive">—</b><span>حسابات مفعّلة</span></div>
+      <div class="card stat gold"><b id="stLessons">—</b><span>دروس منشورة</span></div>
+      <div class="card stat"><b id="stAvg">—</b><span>متوسط التقدم</span></div>
+    </div>
+    <div class="card" style="padding:20px">
+      <div class="toolbar"><h2>آخر المتدربين دخولاً</h2></div>
+      <div class="tbl-wrap"><table><thead><tr><th>المتدرب</th><th>اسم المستخدم</th><th>آخر دخول</th><th>التقدم</th></tr></thead><tbody id="recentBody"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ═══ المتدربين ═══ -->
+  <section class="panel" id="panel-students">
+    <div class="toolbar">
+      <h2>المتدربين</h2>
+      <input class="input" id="stuSearch" placeholder="بحث بالاسم أو اليوزر أو الجوال">
+      <button class="btn btn-gold" id="addStudentBtn">+ تسجيل متدرب</button>
+    </div>
+    <div class="card tbl-wrap">
+      <table>
+        <thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الجوال</th><th>الحالة</th><th>التقدم</th><th>التسجيل</th><th>آخر دخول</th><th>إجراءات</th></tr></thead>
+        <tbody id="stuBody"><tr><td colspan="8" class="empty">جاري التحميل...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══ الدروس ═══ -->
+  <section class="panel" id="panel-lessons">
+    <div class="toolbar">
+      <h2>الدروس</h2>
+      <button class="btn btn-gold" id="addLessonBtn">+ إضافة درس</button>
+    </div>
+    <div class="card tbl-wrap">
+      <table>
+        <thead><tr><th style="width:60px">#</th><th>عنوان الدرس</th><th>المدة</th><th>الفيديو</th><th>الحالة</th><th>الترتيب</th><th>إجراءات</th></tr></thead>
+        <tbody id="lesBody"><tr><td colspan="7" class="empty">جاري التحميل...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- نافذة المتدرب -->
+<div class="modal-bg" id="stuModal">
+  <div class="modal">
+    <h3 id="stuModalTitle">تسجيل متدرب جديد</h3>
+    <div class="alert alert-err" id="stuErr"></div>
+    <form id="stuForm">
+      <input type="hidden" id="stuId">
+      <div class="field"><label>اسم المتدرب *</label><input id="stuName" required></div>
+      <div class="row2">
+        <div class="field"><label>رقم الجوال (واتساب)</label><input id="stuPhone" dir="ltr" placeholder="9715xxxxxxxx"><small>بالصيغة الدولية بدون + أو 00</small></div>
+        <div class="field"><label>البريد الإلكتروني</label><input id="stuEmail" type="email" dir="ltr"></div>
+      </div>
+      <div class="field"><label>اسم المستخدم *</label><input id="stuUser" dir="ltr" required><small>أحرف إنجليزية وأرقام، بدون مسافات</small></div>
+      <div class="field" id="pwdField">
+        <label>كلمة المرور *</label>
+        <div class="inline"><input id="stuPass" dir="ltr"><button type="button" class="btn btn-ghost btn-sm" id="genPassBtn">توليد</button></div>
+        <small id="pwdHint">كلمة المرور تنحفظ مشفّرة. انسخها وأرسلها للمتدرب بعد الحفظ.</small>
+      </div>
+      <div class="field"><label>ملاحظات</label><textarea id="stuNotes" rows="2"></textarea></div>
+      <div class="field"><label><input type="checkbox" id="stuActive" checked style="width:auto"> الحساب مفعّل</label></div>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-gold" id="stuSave">حفظ</button>
+        <button type="button" class="btn btn-ghost" data-close>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة بيانات الدخول بعد الحفظ -->
+<div class="modal-bg" id="credModal">
+  <div class="modal">
+    <h3>بيانات دخول المتدرب</h3>
+    <div class="note">هذي آخر مرة تظهر فيها كلمة المرور. انسخها أو أرسلها الحين.</div>
+    <div class="creds" id="credBox"></div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn btn-navy" id="copyCredBtn">نسخ الرسالة</button>
+      <a class="btn btn-gold" id="waBtn" target="_blank" rel="noopener">إرسال واتساب</a>
+      <button class="btn btn-ghost" data-close>تم</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة الدرس -->
+<div class="modal-bg" id="lesModal">
+  <div class="modal">
+    <h3 id="lesModalTitle">إضافة درس</h3>
+    <div class="alert alert-err" id="lesErr"></div>
+    <form id="lesForm">
+      <input type="hidden" id="lesId">
+      <div class="field"><label>عنوان الدرس *</label><input id="lesTitle" required></div>
+      <div class="row2">
+        <div class="field"><label>الوحدة / القسم</label><input id="lesModule" list="moduleList" placeholder="مثال: أساسيات التسويق"><datalist id="moduleList"></datalist></div>
+        <div class="field"><label>الترتيب</label><input id="lesOrder" type="number" dir="ltr"></div>
+      </div>
+      <div class="field">
+        <label>رابط الفيديو</label>
+        <input id="lesVideo" dir="ltr" placeholder="YouTube / Vimeo / Google Drive / Bunny / mp4">
+        <small>يوتيوب: خله "غير مدرج" (Unlisted) عشان ما يطلع للعامة</small>
+        <div class="preview" id="lesPreview"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>المدة</label><input id="lesDuration" placeholder="مثال: 12 دقيقة"></div>
+        <div class="field"><label>رابط المرفقات</label><input id="lesAttach" dir="ltr" placeholder="PDF / Drive"></div>
+      </div>
+      <div class="field"><label>وصف الدرس / الملخص</label><textarea id="lesDesc" rows="4"></textarea></div>
+      <div class="field"><label><input type="checkbox" id="lesPublished" checked style="width:auto"> منشور للمتدربين</label></div>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-gold" id="lesSave">حفظ الدرس</button>
+        <button type="button" class="btn btn-ghost" data-close>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="marketing/assets/mkt.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const E = MKT.esc;
+let students = [], lessons = [];
+
+/* ── عام ── */
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2400); }
+function openModal(id) { $(id).classList.add('show'); }
+function closeModal(el) { el.closest('.modal-bg').classList.remove('show'); }
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b)));
+document.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }));
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t.dataset.tab));
+}));
+function showErr(id, msg) { $(id).textContent = msg; $(id).classList.add('show'); }
+function publishedLessons() { return lessons.filter(l => l.published !== false); }
+function progressOf(s) {
+  const ids = new Set(publishedLessons().map(l => l.id));
+  const c = (s.completed || []).filter(x => ids.has(x)).length;
+  return { c, t: ids.size, pct: ids.size ? Math.round(c / ids.size * 100) : 0 };
+}
+function progHtml(s) { const p = progressOf(s); return `<span class="mini-bar"><i style="width:${p.pct}%"></i></span><span class="en">${p.c}/${p.t}</span>`; }
+
+/* ── تحميل البيانات (مباشر) ── */
+db.collection(MKT.STUDENTS).onSnapshot(snap => {
+  students = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  renderStudents(); renderOverview();
+}, err => { console.error(err); $('stuBody').innerHTML = `<tr><td colspan="8" class="empty">تعذّر تحميل المتدربين — تأكد من صلاحيات Firestore</td></tr>`; });
+
+db.collection(MKT.LESSONS).onSnapshot(snap => {
+  lessons = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  renderLessons(); renderStudents(); renderOverview();
+}, err => { console.error(err); $('lesBody').innerHTML = `<tr><td colspan="7" class="empty">تعذّر تحميل الدروس — تأكد من صلاحيات Firestore</td></tr>`; });
+
+/* ── الرئيسية ── */
+function renderOverview() {
+  $('stStudents').textContent = students.length;
+  $('stActive').textContent = students.filter(s => s.active !== false).length;
+  $('stLessons').textContent = publishedLessons().length;
+  const avg = students.length ? Math.round(students.reduce((a, s) => a + progressOf(s).pct, 0) / students.length) : 0;
+  $('stAvg').textContent = avg + '%';
+  const recent = students.filter(s => s.lastLogin).sort((a, b) => b.lastLogin - a.lastLogin).slice(0, 8);
+  $('recentBody').innerHTML = recent.length ? recent.map(s => `<tr><td>${E(s.name)}</td><td class="en">${E(s.username)}</td><td>${new Date(s.lastLogin).toLocaleString('en-GB')}</td><td>${progHtml(s)}</td></tr>`).join('')
+    : `<tr><td colspan="4" class="empty">ما فيه دخول للحين</td></tr>`;
+}
+
+/* ── المتدربين ── */
+$('stuSearch').addEventListener('input', renderStudents);
+function renderStudents() {
+  const q = $('stuSearch').value.trim().toLowerCase();
+  const list = students.filter(s => !q || [s.name, s.username, s.phone, s.email].some(v => String(v || '').toLowerCase().includes(q)));
+  if (!list.length) { $('stuBody').innerHTML = `<tr><td colspan="8" class="empty">${students.length ? 'ما فيه نتائج' : 'ما فيه متدربين للحين — اضغط "تسجيل متدرب"'}</td></tr>`; return; }
+  $('stuBody').innerHTML = list.map(s => `
+    <tr>
+      <td><b>${E(s.name)}</b>${s.notes ? `<br><small class="muted">${E(s.notes)}</small>` : ''}</td>
+      <td class="en">${E(s.username)}</td>
+      <td class="en">${E(s.phone || '—')}</td>
+      <td>${s.active === false ? '<span class="badge badge-off">موقوف</span>' : '<span class="badge badge-ok">مفعّل</span>'}</td>
+      <td>${progHtml(s)}</td>
+      <td>${MKT.fmtDate(s.createdAt)}</td>
+      <td>${MKT.fmtDate(s.lastLogin)}</td>
+      <td><div class="row-actions">
+        <button class="btn btn-ghost btn-sm" onclick="editStudent('${s.id}')">تعديل</button>
+        <button class="btn btn-ghost btn-sm" onclick="toggleStudent('${s.id}')">${s.active === false ? 'تفعيل' : 'إيقاف'}</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetPassword('${s.id}')">كلمة مرور جديدة</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">حذف</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+$('addStudentBtn').addEventListener('click', () => {
+  $('stuForm').reset(); $('stuId').value = ''; $('stuErr').classList.remove('show');
+  $('stuModalTitle').textContent = 'تسجيل متدرب جديد';
+  $('pwdField').style.display = ''; $('stuPass').required = true; $('stuPass').value = MKT.generatePassword();
+  $('stuActive').checked = true; $('stuUser').disabled = false;
+  openModal('stuModal');
+});
+$('genPassBtn').addEventListener('click', () => { $('stuPass').value = MKT.generatePassword(); });
+$('stuName').addEventListener('input', () => {
+  if ($('stuId').value || $('stuUser').dataset.touched) return;
+  const base = $('stuName').value.trim().split(/\s+/)[0] || '';
+  if (/^[a-z0-9]+$/i.test(base)) $('stuUser').value = base.toLowerCase() + Math.floor(100 + Math.random() * 900);
+});
+$('stuUser').addEventListener('input', () => { $('stuUser').dataset.touched = '1'; });
+
+window.editStudent = id => {
+  const s = students.find(x => x.id === id); if (!s) return;
+  $('stuErr').classList.remove('show'); $('stuModalTitle').textContent = 'تعديل بيانات المتدرب';
+  $('stuId').value = s.id; $('stuName').value = s.name || ''; $('stuPhone').value = s.phone || ''; $('stuEmail').value = s.email || '';
+  $('stuUser').value = s.username || ''; $('stuNotes').value = s.notes || ''; $('stuActive').checked = s.active !== false;
+  $('pwdField').style.display = 'none'; $('stuPass').required = false; $('stuPass').value = '';
+  openModal('stuModal');
+};
+
+$('stuForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('stuErr').classList.remove('show');
+  const id = $('stuId').value;
+  const username = MKT.normalizeUsername($('stuUser').value);
+  if (!/^[a-z0-9._-]{3,30}$/.test(username)) return showErr('stuErr', 'اسم المستخدم لازم يكون 3 أحرف أو أكثر، إنجليزي وأرقام فقط');
+  const data = {
+    name: $('stuName').value.trim(), phone: $('stuPhone').value.replace(/[^\d]/g, ''), email: $('stuEmail').value.trim(),
+    username, notes: $('stuNotes').value.trim(), active: $('stuActive').checked, updatedAt: Date.now()
+  };
+  const btn = $('stuSave'); btn.disabled = true;
+  try {
+    const dup = await db.collection(MKT.STUDENTS).where('username', '==', username).get();
+    if (dup.docs.some(d => d.id !== id)) { btn.disabled = false; return showErr('stuErr', 'اسم المستخدم مستخدم من قبل، اختر غيره'); }
+    if (id) {
+      await db.collection(MKT.STUDENTS).doc(id).update(data);
+      closeModal($('stuForm')); toast('تم حفظ التعديلات');
+    } else {
+      const password = $('stuPass').value;
+      if (password.length < 6) { btn.disabled = false; return showErr('stuErr', 'كلمة المرور لازم تكون 6 أحرف أو أكثر'); }
+      const h = await MKT.hashPassword(password);
+      await db.collection(MKT.STUDENTS).add({ ...data, passHash: h.hash, passSalt: h.salt, completed: [], createdAt: Date.now(), lastLogin: null });
+      closeModal($('stuForm')); showCreds(data, password);
+    }
+  } catch (err) { console.error(err); showErr('stuErr', 'تعذّر الحفظ: ' + (err.message || err)); }
+  btn.disabled = false;
+});
+
+function showCreds(s, password) {
+  const msg = `أهلاً ${s.name} 👋\nحسابك في كورس التسويق — 3B Digital Academy جاهز:\n\nرابط الدخول: ${MKT.LOGIN_URL}\nاسم المستخدم: ${s.username}\nكلمة المرور: ${password}\n\nتعلّمها صح.. وطبّقها على مشروعك 🚀`;
+  $('credBox').innerHTML = `Link: <b>${E(MKT.LOGIN_URL)}</b><br>Username: <b>${E(s.username)}</b><br>Password: <b>${E(password)}</b>`;
+  $('copyCredBtn').onclick = () => navigator.clipboard.writeText(msg).then(() => toast('تم نسخ الرسالة'));
+  $('waBtn').href = `https://wa.me/${s.phone || ''}?text=${encodeURIComponent(msg)}`;
+  openModal('credModal');
+}
+
+window.toggleStudent = async id => {
+  const s = students.find(x => x.id === id); if (!s) return;
+  await db.collection(MKT.STUDENTS).doc(id).update({ active: s.active === false, updatedAt: Date.now() });
+  toast(s.active === false ? 'تم تفعيل الحساب' : 'تم إيقاف الحساب');
+};
+window.resetPassword = async id => {
+  const s = students.find(x => x.id === id); if (!s) return;
+  if (!confirm(`إنشاء كلمة مرور جديدة لـ ${s.name}؟ القديمة بتتوقف.`)) return;
+  const password = MKT.generatePassword();
+  const h = await MKT.hashPassword(password);
+  await db.collection(MKT.STUDENTS).doc(id).update({ passHash: h.hash, passSalt: h.salt, updatedAt: Date.now() });
+  showCreds(s, password);
+};
+window.deleteStudent = async id => {
+  const s = students.find(x => x.id === id); if (!s) return;
+  if (!confirm(`حذف المتدرب "${s.name}" نهائياً؟ ما يمكن التراجع.`)) return;
+  await db.collection(MKT.STUDENTS).doc(id).delete(); toast('تم حذف المتدرب');
+};
+
+/* ── الدروس ── */
+function renderLessons() {
+  const groups = MKT.groupLessons(lessons);
+  $('moduleList').innerHTML = groups.map(g => `<option value="${E(g.name)}">`).join('');
+  if (!lessons.length) { $('lesBody').innerHTML = `<tr><td colspan="7" class="empty">ما فيه دروس للحين — اضغط "إضافة درس"</td></tr>`; return; }
+  let n = 0;
+  const flat = groups.flatMap(g => g.lessons);
+  $('lesBody').innerHTML = groups.map(g => `<tr class="module-head"><td colspan="7">📂 ${E(g.name)}</td></tr>` + g.lessons.map(l => { n++; const i = flat.indexOf(l); return `
+    <tr>
+      <td class="en">${String(n).padStart(2, '0')}</td>
+      <td><b>${E(l.title)}</b>${l.description ? `<br><small class="muted">${E(l.description.slice(0, 80))}${l.description.length > 80 ? '…' : ''}</small>` : ''}</td>
+      <td>${E(l.duration || '—')}</td>
+      <td>${l.videoUrl ? '<span class="badge badge-ok">موجود</span>' : '<span class="badge badge-off">بدون فيديو</span>'}</td>
+      <td>${l.published === false ? '<span class="badge badge-draft">مسودة</span>' : '<span class="badge badge-ok">منشور</span>'}</td>
+      <td><div class="row-actions">
+        <button class="btn btn-ghost btn-sm" ${i === 0 ? 'disabled' : ''} onclick="moveLesson('${l.id}',-1)">▲</button>
+        <button class="btn btn-ghost btn-sm" ${i === flat.length - 1 ? 'disabled' : ''} onclick="moveLesson('${l.id}',1)">▼</button>
+      </div></td>
+      <td><div class="row-actions">
+        <button class="btn btn-ghost btn-sm" onclick="editLesson('${l.id}')">تعديل</button>
+        <button class="btn btn-ghost btn-sm" onclick="togglePublish('${l.id}')">${l.published === false ? 'نشر' : 'إخفاء'}</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteLesson('${l.id}')">حذف</button>
+      </div></td>
+    </tr>`; }).join('')).join('');
+}
+
+function nextOrder() { return lessons.reduce((m, l) => Math.max(m, l.order || 0), 0) + 10; }
+$('addLessonBtn').addEventListener('click', () => {
+  $('lesForm').reset(); $('lesId').value = ''; $('lesErr').classList.remove('show');
+  $('lesModalTitle').textContent = 'إضافة درس'; $('lesOrder').value = nextOrder(); $('lesPublished').checked = true;
+  const last = MKT.groupLessons(lessons).slice(-1)[0]; if (last) $('lesModule').value = last.name;
+  updatePreview(); openModal('lesModal');
+});
+window.editLesson = id => {
+  const l = lessons.find(x => x.id === id); if (!l) return;
+  $('lesErr').classList.remove('show'); $('lesModalTitle').textContent = 'تعديل الدرس';
+  $('lesId').value = l.id; $('lesTitle').value = l.title || ''; $('lesModule').value = l.module || ''; $('lesOrder').value = l.order ?? '';
+  $('lesVideo').value = l.videoUrl || ''; $('lesDuration').value = l.duration || ''; $('lesAttach').value = l.attachmentUrl || '';
+  $('lesDesc').value = l.description || ''; $('lesPublished').checked = l.published !== false;
+  updatePreview(); openModal('lesModal');
+};
+$('lesVideo').addEventListener('change', updatePreview);
+function updatePreview() {
+  const v = MKT.videoEmbed($('lesVideo').value); const p = $('lesPreview');
+  if (!v) { p.style.display = 'none'; p.innerHTML = ''; return; }
+  p.style.display = 'block';
+  p.innerHTML = v.type === 'video' ? `<video src="${E(v.src)}" controls></video>` : `<iframe src="${E(v.src)}" allowfullscreen></iframe>`;
+}
+$('lesForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('lesErr').classList.remove('show');
+  const id = $('lesId').value;
+  const data = {
+    title: $('lesTitle').value.trim(), module: $('lesModule').value.trim() || 'عام',
+    order: Number($('lesOrder').value) || nextOrder(), videoUrl: $('lesVideo').value.trim(),
+    duration: $('lesDuration').value.trim(), attachmentUrl: $('lesAttach').value.trim(),
+    description: $('lesDesc').value.trim(), published: $('lesPublished').checked, updatedAt: Date.now()
+  };
+  const btn = $('lesSave'); btn.disabled = true;
+  try {
+    if (id) await db.collection(MKT.LESSONS).doc(id).update(data);
+    else await db.collection(MKT.LESSONS).add({ ...data, createdAt: Date.now() });
+    closeModal($('lesForm')); toast(id ? 'تم حفظ الدرس' : 'تمت إضافة الدرس');
+  } catch (err) { console.error(err); showErr('lesErr', 'تعذّر الحفظ: ' + (err.message || err)); }
+  btn.disabled = false;
+});
+window.togglePublish = async id => {
+  const l = lessons.find(x => x.id === id); if (!l) return;
+  await db.collection(MKT.LESSONS).doc(id).update({ published: l.published === false, updatedAt: Date.now() });
+};
+window.deleteLesson = async id => {
+  const l = lessons.find(x => x.id === id); if (!l) return;
+  if (!confirm(`حذف الدرس "${l.title}"؟`)) return;
+  await db.collection(MKT.LESSONS).doc(id).delete(); toast('تم حذف الدرس');
+};
+// تحريك درس للأعلى/للأسفل. داخل نفس الوحدة: يتبادل مع جاره.
+// على حدود الوحدة: ينتقل للوحدة المجاورة (أول درس فيها أو آخر درس).
+window.moveLesson = async (id, dir) => {
+  const flat = MKT.groupLessons(lessons).flatMap(g => g.lessons);
+  const i = flat.findIndex(l => l.id === id), j = i + dir;
+  if (j < 0 || j >= flat.length) return;
+  const a = flat[i], b = flat[j];
+  const ordered = flat.map(l => l.id);
+  const crossing = (a.module || 'عام') !== (b.module || 'عام');
+  if (!crossing) [ordered[i], ordered[j]] = [ordered[j], ordered[i]];
+  const batch = db.batch();
+  ordered.forEach((lid, k) => {
+    const upd = { order: (k + 1) * 10 };
+    if (crossing && lid === a.id) upd.module = b.module || 'عام';
+    batch.update(db.collection(MKT.LESSONS).doc(lid), upd);
+  });
+  await batch.commit();
+};
+</script>
+</body>
+</html>

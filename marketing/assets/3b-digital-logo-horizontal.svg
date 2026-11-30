@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 300" width="820" height="300">
+  <title>3B Digital Academy</title>
+  <defs>
+    <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2C27A"/><stop offset="1" stop-color="#C4862F"/></linearGradient>
+    <linearGradient id="an" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E4490"/><stop offset="1" stop-color="#111A47"/></linearGradient>
+  </defs>
+  
+  <g transform="translate(195 150) scale(0.62) translate(-288 -195)"><g>
+    <path d="M40 62 H200 L128 152 A88 88 0 1 1 52 290" fill="none" stroke="url(#ag)" stroke-width="44" stroke-linejoin="bevel"/>
+    <path d="M352 40 V352 M330 62 H420 A66 66 0 0 1 420 194 H352 M352 194 H430 A68 68 0 0 1 430 330 H330" fill="none" stroke="url(#an)" stroke-width="44"/>
+    <rect x="244" y="232" width="15" height="58" rx="3" fill="url(#ag)"/>
+    <rect x="265" y="200" width="15" height="76" rx="3" fill="url(#an)"/>
+    <rect x="286" y="166" width="15" height="92" rx="3" fill="url(#ag)"/>
+    <rect x="307" y="128" width="15" height="110" rx="3" fill="url(#an)"/>
+    <path transform="translate(262 98) scale(1.15)" d="M0 0 L0 36 L9.5 27.5 L16 42 L22.5 39 L16 25 L28 25 Z" fill="url(#ag)" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>
+    <g fill="url(#an)" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" paint-order="stroke">
+      <path d="M150 358 Q360 332 484 158 L497 171 Q376 348 150 358 Z"/>
+      <path d="M524 126 L504.5 180 L475.5 151 Z"/>
+    </g>
+  </g></g>
+  <line x1="395" y1="70" x2="395" y2="230" stroke="#C4862F" stroke-width="3"/>
+  <text x="430" y="128" font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="56" letter-spacing="10" fill="#0F1A45">DIGITAL</text>
+  <text x="430" y="186" font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="40" letter-spacing="15.5" fill="#0F1A45">ACADEMY</text>
+  <text x="432" y="224" font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="15" letter-spacing="3.5" fill="#C4862F">BUILD • BELIEVE • BENEFIT</text>
+</svg>

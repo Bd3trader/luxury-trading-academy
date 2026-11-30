@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دروس كورس التسويق | 3B Digital Academy</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/3b-digital-favicon.svg">
+<link rel="stylesheet" href="assets/mkt.css">
+<style>
+  header { background: var(--navy-900); color: #fff; position: sticky; top: 0; z-index: 50; }
+  .hdr { max-width: 1280px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 16px; }
+  .hdr img { height: 44px; }
+  .hdr .spacer { flex: 1; }
+  .hdr .who { font-size: .9rem; color: #C9CFE6; }
+  .hdr .btn-ghost { color: #fff; border-color: rgba(255,255,255,.25); }
+  .layout { max-width: 1280px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start; }
+  /* قائمة الدروس */
+  .side { position: sticky; top: 92px; max-height: calc(100vh - 116px); overflow: auto; padding: 18px; }
+  .prog-top { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: 6px; }
+  .bar { height: 8px; background: var(--gray-200); border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--grad-gold); transition: width .4s; }
+  .module { margin-bottom: 14px; }
+  .module h4 { font-size: .8rem; color: var(--gray-500); font-weight: 600; margin: 6px 4px 8px; }
+  .lesson { display: flex; gap: 12px; align-items: center; width: 100%; text-align: right; background: none; border: 0; cursor: pointer;
+    padding: 10px; border-radius: 10px; color: var(--navy-800); }
+  .lesson:hover { background: var(--cream); }
+  .lesson.active { background: var(--navy-100); }
+  .lesson .num { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--navy-100);
+    color: var(--navy-600); font-family: var(--font-en); font-weight: 700; font-size: .8rem; }
+  .lesson.done .num { background: var(--gold-100); color: var(--gold-600); }
+  .lesson .t { font-size: .92rem; font-weight: 500; line-height: 1.4; }
+  .lesson small { display: block; color: var(--gray-500); font-size: .75rem; }
+  /* المشغل */
+  .player { overflow: hidden; }
+  .video { position: relative; aspect-ratio: 16/9; background: var(--navy-900) url('assets/web-hero-dark.svg') center / cover; }
+  .video iframe, .video video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .video .empty { position: absolute; inset: 0; display: grid; place-items: center; color: #C9CFE6; text-align: center; padding: 20px; }
+  .info { padding: 24px 28px 28px; }
+  .info .mod { color: var(--gold-600); font-size: .85rem; font-weight: 600; }
+  .info h2 { font-size: 1.5rem; margin: 4px 0 12px; }
+  .info .desc { white-space: pre-wrap; color: #39406A; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--gray-200); }
+  .welcome { padding: 48px 28px; text-align: center; }
+  .welcome img { width: 120px; opacity: .9; margin-bottom: 12px; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; padding: 14px; }
+    .side { position: static; max-height: none; order: 2; }
+    .hdr .who { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr">
+    <img src="assets/3b-digital-logo-horizontal-dark-transparent.svg" alt="3B Digital Academy">
+    <div class="spacer"></div>
+    <div class="who" id="who"></div>
+    <button class="btn btn-ghost btn-sm" id="logoutBtn">خروج</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="card side">
+    <div class="prog-top"><b>تقدمك في الكورس</b><span class="en" id="progTxt">0 / 0</span></div>
+    <div class="bar"><i id="progBar"></i></div>
+    <div id="lessonList"><div class="muted" style="padding:10px">جاري تحميل الدروس...</div></div>
+  </aside>
+
+  <main class="card player" id="player">
+    <div class="welcome">
+      <img src="assets/3b-digital-mark.svg" alt="">
+      <h2>أهلاً بك في كورس التسويق</h2>
+      <p class="muted">اختر درس من القائمة وابدأ</p>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="assets/mkt.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const session = JSON.parse(sessionStorage.getItem(MKT.SESSION_KEY) || 'null');
+if (!session) location.replace('index.html');
+
+let student = null, lessons = [], flat = [], currentId = null;
+
+function logout() { sessionStorage.removeItem(MKT.SESSION_KEY); location.replace('index.html'); }
+$('logoutBtn').addEventListener('click', logout);
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
+
+async function init() {
+  try {
+    const doc = await db.collection(MKT.STUDENTS).doc(session.id).get();
+    if (!doc.exists || doc.data().active === false) { alert('حسابك غير مفعّل، تواصل مع الأكاديمية'); return logout(); }
+    student = { id: doc.id, ...doc.data() };
+    $('who').textContent = 'أهلاً، ' + (student.name || student.username);
+    const snap = await db.collection(MKT.LESSONS).get();
+    lessons = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(l => l.published !== false);
+    renderList();
+    const firstOpen = flat.find(l => !(student.completed || []).includes(l.id)) || flat[0];
+    if (firstOpen) openLesson(firstOpen.id);
+  } catch (e) {
+    console.error(e);
+    $('lessonList').innerHTML = '<div class="alert alert-err show">تعذّر تحميل الدروس، حدّث الصفحة</div>';
+  }
+}
+
+function renderList() {
+  const groups = MKT.groupLessons(lessons);
+  flat = groups.flatMap(g => g.lessons);
+  const done = student.completed || [];
+  if (!flat.length) { $('lessonList').innerHTML = '<div class="muted" style="padding:10px">ما فيه دروس منشورة حالياً.. قريباً</div>'; updateProgress(); return; }
+  let n = 0;
+  $('lessonList').innerHTML = groups.map(g => `
+    <div class="module"><h4>${MKT.esc(g.name)}</h4>
+      ${g.lessons.map(l => { n++; return `
+        <button class="lesson ${done.includes(l.id) ? 'done' : ''} ${l.id === currentId ? 'active' : ''}" data-id="${l.id}">
+          <span class="num">${done.includes(l.id) ? '✓' : String(n).padStart(2, '0')}</span>
+          <span><span class="t">${MKT.esc(l.title)}</span>${l.duration ? `<small>${MKT.esc(l.duration)}</small>` : ''}</span>
+        </button>`; }).join('')}
+    </div>`).join('');
+  document.querySelectorAll('.lesson').forEach(b => b.addEventListener('click', () => openLesson(b.dataset.id)));
+  updateProgress();
+}
+
+function updateProgress() {
+  const ids = new Set(flat.map(l => l.id));
+  const c = (student.completed || []).filter(id => ids.has(id)).length;
+  $('progTxt').textContent = `${c} / ${flat.length}`;
+  $('progBar').style.width = flat.length ? (c / flat.length * 100) + '%' : '0';
+}
+
+function openLesson(id) {
+  const l = flat.find(x => x.id === id); if (!l) return;
+  currentId = id;
+  const v = MKT.videoEmbed(l.videoUrl);
+  const media = !v ? '<div class="empty">فيديو هذا الدرس بيتوفر قريباً</div>'
+    : v.type === 'video' ? `<video src="${MKT.esc(v.src)}" controls controlsList="nodownload" playsinline></video>`
+    : `<iframe src="${MKT.esc(v.src)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
+  const done = (student.completed || []).includes(id);
+  const idx = flat.indexOf(l);
+  $('player').innerHTML = `
+    <div class="video">${media}</div>
+    <div class="info">
+      <div class="mod">${MKT.esc(l.module || '')}</div>
+      <h2>${MKT.esc(l.title)}</h2>
+      ${l.description ? `<div class="desc">${MKT.esc(l.description)}</div>` : ''}
+      <div class="actions">
+        <button class="btn ${done ? 'btn-ghost' : 'btn-gold'}" id="doneBtn">${done ? '✓ أكملت هذا الدرس' : 'أكملت الدرس'}</button>
+        ${l.attachmentUrl ? `<a class="btn btn-ghost" href="${MKT.esc(l.attachmentUrl)}" target="_blank" rel="noopener">📎 المرفقات</a>` : ''}
+        ${idx < flat.length - 1 ? `<button class="btn btn-navy" id="nextBtn">الدرس التالي ←</button>` : ''}
+      </div>
+    </div>`;
+  $('doneBtn').addEventListener('click', () => toggleDone(id));
+  $('nextBtn')?.addEventListener('click', () => openLesson(flat[idx + 1].id));
+  renderList();
+  if (window.innerWidth < 900) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function toggleDone(id) {
+  const done = (student.completed || []).includes(id);
+  const FV = firebase.firestore.FieldValue;
+  try {
+    await db.collection(MKT.STUDENTS).doc(student.id).update({ completed: done ? FV.arrayRemove(id) : FV.arrayUnion(id), lastActivity: Date.now() });
+    student.completed = done ? student.completed.filter(x => x !== id) : [...(student.completed || []), id];
+    if (!done) toast('ممتاز! كمّل على الدرس الجاي 💪');
+    openLesson(id);
+  } catch (e) { console.error(e); toast('تعذّر الحفظ، حاول مرة ثانية'); }
+}
+
+if (session) init();
+</script>
+</body>
+</html>

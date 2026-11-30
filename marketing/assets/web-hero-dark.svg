@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <title>3B Digital Academy — web-hero-dark</title>
+  <defs>
+    <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2C27A"/><stop offset="1" stop-color="#C4862F"/></linearGradient>
+    <linearGradient id="an" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E4490"/><stop offset="1" stop-color="#111A47"/></linearGradient>
+  </defs>
+  <defs>
+    <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2C27A"/><stop offset="1" stop-color="#C4862F"/></linearGradient>
+    <linearGradient id="wn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E4490"/><stop offset="1" stop-color="#111A47"/></linearGradient>
+  </defs>
+  <defs>
+    <radialGradient id="bgDark" cx="0.82" cy="0.08" r="1.1">
+      <stop offset="0" stop-color="#1B2A5E"/><stop offset="0.55" stop-color="#0B1338"/><stop offset="1" stop-color="#080E2B"/>
+    </radialGradient>
+    <radialGradient id="bgDarkCenter" cx="0.5" cy="0.35" r="0.85">
+      <stop offset="0" stop-color="#1B2A5E"/><stop offset="0.6" stop-color="#0B1338"/><stop offset="1" stop-color="#080E2B"/>
+    </radialGradient>
+    <linearGradient id="bgFlat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111A47"/><stop offset="1" stop-color="#0B1338"/>
+    </linearGradient>
+    <radialGradient id="bgLight" cx="0.85" cy="0.05" r="1.1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FBF7F0"/>
+    </radialGradient>
+    <linearGradient id="swoosh" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#C4862F" stop-opacity="0"/><stop offset="0.35" stop-color="#C4862F"/><stop offset="1" stop-color="#F2C27A"/>
+    </linearGradient>
+    <pattern id="dots" width="34" height="34" patternUnits="userSpaceOnUse">
+      <circle cx="17" cy="17" r="1.5" fill="#FFFFFF"/>
+    </pattern>
+    <linearGradient id="fadeL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fadeT" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="mL"><rect width="1920" height="1080" fill="url(#fadeL)"/></mask>
+    <mask id="mT"><rect width="1920" height="1080" fill="url(#fadeT)"/></mask>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bgDark)"/><rect width="1920" height="1080" fill="url(#dots)" opacity="0.1" mask="url(#mL)"/><g opacity="0.06"><g transform="translate(560 560) scale(1.85) translate(-288 -195)"><g>
+    <path d="M40 62 H200 L128 152 A88 88 0 1 1 52 290" fill="none" stroke="#FFFFFF" stroke-width="44" stroke-linejoin="bevel"/>
+    <path d="M352 40 V352 M330 62 H420 A66 66 0 0 1 420 194 H352 M352 194 H430 A68 68 0 0 1 430 330 H330" fill="none" stroke="#FFFFFF" stroke-width="44"/>
+    <rect x="244" y="232" width="15" height="58" rx="3" fill="#FFFFFF"/>
+    <rect x="265" y="200" width="15" height="76" rx="3" fill="#FFFFFF"/>
+    <rect x="286" y="166" width="15" height="92" rx="3" fill="#FFFFFF"/>
+    <rect x="307" y="128" width="15" height="110" rx="3" fill="#FFFFFF"/>
+    <path transform="translate(262 98) scale(1.15)" d="M0 0 L0 36 L9.5 27.5 L16 42 L22.5 39 L16 25 L28 25 Z" fill="#FFFFFF" stroke="#0B1338" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>
+    <g fill="#FFFFFF" stroke="#0B1338" stroke-width="10" stroke-linejoin="round" paint-order="stroke">
+      <path d="M150 358 Q360 332 484 158 L497 171 Q376 348 150 358 Z"/>
+      <path d="M524 126 L504.5 180 L475.5 151 Z"/>
+    </g>
+  </g></g></g><g opacity="0.75">
+    <path d="M-20 1050 Q1050 1010 1560 760" fill="none" stroke="url(#swoosh)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M1580.1 750.1 L1564.6 769.4 L1555.4 750.6 Z" fill="#F2C27A"/>
+  </g><g opacity="0.22">
+    <path d="M-20 1080 Q1150 1060 1720 820" fill="none" stroke="url(#swoosh)" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M1720.0 820.0 L1720.0 820.0 L1720.0 820.0 Z" fill="#F2C27A"/>
+  </g>
+</svg>
