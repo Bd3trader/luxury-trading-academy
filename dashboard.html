@@ -1373,6 +1373,25 @@ async function init(){
   if(!raw){window.location.href='login.html';return;}
   sub=JSON.parse(raw);
 
+  // جلب أحدث بيانات المشترك من Firestore (يضمن ظهور المدارس المحدّثة)
+  try{
+    const subDoc=await db.collection('subscribers').doc(sub.id).get();
+    if(subDoc.exists){
+      const fresh=subDoc.data();
+      // دعم التنسيق القديم (courses → schools)
+      if(!fresh.schools && fresh.courses){
+        fresh.schools=fresh.courses.map(c=>c==='basic'?'classic':c);
+      }
+      sub={...sub,...fresh,id:sub.id};
+      sessionStorage.setItem('currentSubscriber',JSON.stringify({...sub,isOnline:true,lastSeen:Date.now()}));
+    }
+  }catch(e){ console.warn('refresh sub err',e); }
+
+  // دعم التنسيق القديم في sessionStorage
+  if(!sub.schools && sub.courses){
+    sub.schools=sub.courses.map(c=>c==='basic'?'classic':c);
+  }
+
   // فحص وضع الصيانة
   try{
     const mDoc = await db.collection('settings').doc('maintenance').get();
