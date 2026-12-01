@@ -6,7 +6,7 @@
 <title>دروس كورس التسويق | 3B Digital Academy</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/3b-digital-favicon.svg">
-<link rel="stylesheet" href="assets/mkt.css?v=20261201">
+<link rel="stylesheet" href="assets/mkt.css?v=20261201b">
 <style>
   header { background: var(--navy-900); color: #fff; position: sticky; top: 0; z-index: 50; }
   .hdr { max-width: 1280px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 16px; }
@@ -127,7 +127,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-<script src="assets/mkt.js?v=20261201"></script>
+<script src="assets/mkt.js?v=20261201b"></script>
 <script>
 const $ = id => document.getElementById(id);
 const session = JSON.parse(sessionStorage.getItem(MKT.SESSION_KEY) || 'null');
@@ -262,7 +262,7 @@ function renderFiles() {
             <span>
               <div class="ft">${MKT.esc(f.title)}</div>
               ${f.description ? `<div class="fd">${MKT.esc(f.description)}</div>` : ''}
-              <div class="fm"><span class="tag">${t.label}</span><span class="open">فتح ↗</span></div>
+              <div class="fm"><span class="tag">${t.label}</span>${f.size ? `<span class="muted">${MKT.fmtSize(f.size)}</span>` : ''}<span class="open">${f.storagePath ? 'تحميل ↓' : 'فتح ↗'}</span></div>
             </span>
           </a>`; }).join('')}
       </div>

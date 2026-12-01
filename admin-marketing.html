@@ -6,7 +6,7 @@
 <title>إدارة كورس التسويق | لوحة التحكم</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="marketing/assets/3b-digital-favicon.svg">
-<link rel="stylesheet" href="marketing/assets/mkt.css?v=20261201">
+<link rel="stylesheet" href="marketing/assets/mkt.css?v=20261201b">
 <script>if (sessionStorage.getItem('adminLoggedIn') !== 'true') location.replace('admin.html');</script>
 <style>
   header { background: var(--navy-900) url('marketing/assets/web-hero-dark.svg') left center / cover; color: #fff; }
@@ -43,6 +43,18 @@
   .creds b { color: var(--gold-300); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .inline { display: flex; gap: 8px; } .inline input { flex: 1; }
+  /* رفع من الجهاز */
+  .upl { border: 2px dashed var(--gray-200); border-radius: 12px; padding: 16px; text-align: center; background: #FAFBFD; transition: border-color .2s, background .2s; }
+  .upl.drag { border-color: var(--gold-500); background: var(--gold-100); }
+  .upl-btn { background: var(--navy-800); color: #fff; border: 0; border-radius: 999px; padding: 10px 20px; font-weight: 600; cursor: pointer; }
+  .upl-hint { display: block; color: var(--gray-500); font-size: .78rem; margin-top: 8px; }
+  .upl-name { margin-top: 10px; font-size: .88rem; font-weight: 600; color: var(--navy-700); display: none; align-items: center; justify-content: center; gap: 8px; }
+  .upl-name.show { display: flex; }
+  .upl-name button { background: none; border: 0; color: var(--danger); cursor: pointer; font-size: .8rem; }
+  .upl-bar { height: 8px; background: var(--gray-200); border-radius: 999px; overflow: hidden; margin-top: 10px; display: none; }
+  .upl-bar.show { display: block; }
+  .upl-bar i { display: block; height: 100%; width: 0; background: var(--grad-gold); transition: width .2s; }
+  .or { text-align: center; color: var(--gray-500); font-size: .8rem; margin: 10px 0 6px; }
   .preview { aspect-ratio: 16/9; background: var(--navy-100); border-radius: 10px; overflow: hidden; margin-top: 8px; display: none; }
   .preview iframe, .preview video { width: 100%; height: 100%; border: 0; }
   .note { background: var(--gold-100); color: var(--gold-600); padding: 10px 14px; border-radius: 10px; font-size: .85rem; margin-bottom: 16px; }
@@ -134,7 +146,18 @@
     <form id="fileForm">
       <input type="hidden" id="fileId">
       <div class="field"><label>اسم الملف *</label><input id="fileTitle" required placeholder="مثال: قالب خطة المحتوى الأسبوعية"></div>
-      <div class="field"><label>رابط الملف *</label><input id="fileUrl" dir="ltr" required placeholder="https://drive.google.com/..."><small id="fileTypeHint"></small></div>
+      <div class="field">
+        <label>الملف *</label>
+        <div class="upl" id="fileUpl">
+          <input type="file" id="fileInput" hidden>
+          <button type="button" class="upl-btn" id="filePick">📤 ارفع ملف من جهازك</button>
+          <span class="upl-hint">PDF، Word، Excel، صور، ZIP… حتى 50 MB — أو اسحب الملف هنا</span>
+          <div class="upl-name" id="fileName"></div>
+          <div class="upl-bar" id="fileBar"><i></i></div>
+        </div>
+        <div class="or">أو حط رابط (Google Drive، Canva، Sheets…)</div>
+        <input id="fileUrl" dir="ltr" placeholder="https://drive.google.com/..."><small id="fileTypeHint"></small>
+      </div>
       <div class="row2">
         <div class="field"><label>التصنيف</label><input id="fileCat" list="fileCatList" placeholder="مثال: قوالب، ملخصات، أدوات"><datalist id="fileCatList"></datalist></div>
         <div class="field"><label>الترتيب</label><input id="fileOrder" type="number" dir="ltr"></div>
@@ -204,9 +227,17 @@
         <div class="field"><label>الترتيب</label><input id="lesOrder" type="number" dir="ltr"></div>
       </div>
       <div class="field">
-        <label>رابط الفيديو</label>
-        <input id="lesVideo" dir="ltr" placeholder="YouTube / Vimeo / Google Drive / Bunny / mp4">
-        <small>يوتيوب: خله "غير مدرج" (Unlisted) عشان ما يطلع للعامة</small>
+        <label>فيديو الدرس</label>
+        <div class="upl" id="lesUpl">
+          <input type="file" id="lesFile" accept="video/*" hidden>
+          <button type="button" class="upl-btn" id="lesPick">🎬 ارفع فيديو من جهازك</button>
+          <span class="upl-hint">MP4 أو MOV — أو اسحب الفيديو هنا. بعد الرفع يحتاج الفيديو دقائق للمعالجة قبل ما يشتغل.</span>
+          <div class="upl-name" id="lesFileName"></div>
+          <div class="upl-bar" id="lesBar"><i></i></div>
+        </div>
+        <div class="or">أو حط رابط (YouTube غير مدرج، Vimeo، Drive…)</div>
+        <input id="lesVideo" dir="ltr" placeholder="https://...">
+        <small id="lesVideoHint"></small>
         <div class="preview" id="lesPreview"></div>
       </div>
       <div class="row2">
@@ -226,7 +257,10 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-<script src="marketing/assets/mkt.js?v=20261201"></script>
+<script src="marketing/assets/mkt.js?v=20261201b"></script>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@3.1.0/dist/tus.min.js"></script>
+<script src="marketing/assets/mkt-upload-config.js?v=20261201b"></script>
+<script src="marketing/assets/mkt-upload.js?v=20261201b"></script>
 <script>
 const $ = id => document.getElementById(id);
 const E = MKT.esc;
@@ -235,9 +269,35 @@ let students = [], lessons = [];
 /* ── عام ── */
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2400); }
 function openModal(id) { $(id).classList.add('show'); }
-function closeModal(el) { el.closest('.modal-bg').classList.remove('show'); }
+let uploading = false; // يمنع إغلاق النافذة أو الصفحة أثناء الرفع
+function closeModal(el, force) {
+  if (uploading && !force) return toast('انتظر لين يخلص الرفع');
+  el.closest('.modal-bg').classList.remove('show');
+}
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b)));
-document.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }));
+document.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModal(m.firstElementChild); }));
+window.addEventListener('beforeunload', e => { if (uploading) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ── عنصر الرفع من الجهاز (زر + سحب وإفلات + شريط تقدم) ── */
+function makeUploader({ zone, input, pick, nameEl, bar, accept, onChange }) {
+  let file = null;
+  const z = $(zone), inp = $(input), nm = $(nameEl), b = $(bar);
+  const set = f => {
+    if (f && accept && !accept(f)) return toast('نوع الملف غير مدعوم هنا');
+    file = f || null; inp.value = '';
+    nm.classList.toggle('show', !!file);
+    nm.innerHTML = file ? `📎 ${E(file.name)} <small class="muted en">(${MKTUpload.fmtSize(file.size)})</small> <button type="button">إزالة</button>` : '';
+    if (file) nm.querySelector('button').onclick = () => set(null);
+    progress(null); onChange && onChange(file);
+  };
+  const progress = pct => { b.classList.toggle('show', pct !== null); b.firstElementChild.style.width = (pct || 0) + '%'; };
+  $(pick).addEventListener('click', () => inp.click());
+  inp.addEventListener('change', () => set(inp.files[0]));
+  ['dragenter', 'dragover'].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.remove('drag'); }));
+  z.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) set(f); });
+  return { get: () => file, clear: () => set(null), progress };
+}
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t.dataset.tab));
@@ -388,7 +448,7 @@ function renderLessons() {
       <td class="en">${String(n).padStart(2, '0')}</td>
       <td><b>${E(l.title)}</b>${l.description ? `<br><small class="muted">${E(l.description.slice(0, 80))}${l.description.length > 80 ? '…' : ''}</small>` : ''}</td>
       <td>${E(l.duration || '—')}</td>
-      <td>${l.videoUrl ? '<span class="badge badge-ok">موجود</span>' : '<span class="badge badge-off">بدون فيديو</span>'}</td>
+      <td>${!l.videoUrl ? '<span class="badge badge-off">بدون فيديو</span>' : l.bunnyId ? '<span class="badge badge-ok">🎬 مرفوع</span>' : '<span class="badge badge-ok">🔗 رابط</span>'}</td>
       <td>${l.published === false ? '<span class="badge badge-draft">مسودة</span>' : '<span class="badge badge-ok">منشور</span>'}</td>
       <td><div class="row-actions">
         <button class="btn btn-ghost btn-sm" ${i === 0 ? 'disabled' : ''} onclick="moveLesson('${l.id}',-1)">▲</button>
@@ -403,43 +463,67 @@ function renderLessons() {
 }
 
 function nextOrder() { return lessons.reduce((m, l) => Math.max(m, l.order || 0), 0) + 10; }
+const lesUploader = makeUploader({
+  zone: 'lesUpl', input: 'lesFile', pick: 'lesPick', nameEl: 'lesFileName', bar: 'lesBar',
+  accept: f => f.type.startsWith('video/') || /\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name),
+  onChange: f => { $('lesVideo').disabled = !!f; lesVideoHint(); }
+});
+function lesVideoHint() {
+  const id = $('lesId').value, l = lessons.find(x => x.id === id);
+  const h = lesUploader.get() ? 'الفيديو بينرفع لما تضغط "حفظ الدرس"'
+    : (l && l.bunnyId && $('lesVideo').value.trim() === l.videoUrl) ? `🎬 فيديو مرفوع: ${l.videoName || ''} ${l.videoSize ? '\u2068(' + MKTUpload.fmtSize(l.videoSize) + ')\u2069' : ''}` : '';
+  $('lesVideoHint').textContent = h;
+}
 $('addLessonBtn').addEventListener('click', () => {
-  $('lesForm').reset(); $('lesId').value = ''; $('lesErr').classList.remove('show');
+  $('lesForm').reset(); $('lesId').value = ''; $('lesErr').classList.remove('show'); lesUploader.clear();
   $('lesModalTitle').textContent = 'إضافة درس'; $('lesOrder').value = nextOrder(); $('lesPublished').checked = true;
   const last = MKT.groupLessons(lessons).slice(-1)[0]; if (last) $('lesModule').value = last.name;
-  updatePreview(); openModal('lesModal');
+  updatePreview(); lesVideoHint(); openModal('lesModal');
 });
 window.editLesson = id => {
   const l = lessons.find(x => x.id === id); if (!l) return;
-  $('lesErr').classList.remove('show'); $('lesModalTitle').textContent = 'تعديل الدرس';
+  $('lesErr').classList.remove('show'); $('lesModalTitle').textContent = 'تعديل الدرس'; lesUploader.clear();
   $('lesId').value = l.id; $('lesTitle').value = l.title || ''; $('lesModule').value = l.module || ''; $('lesOrder').value = l.order ?? '';
   $('lesVideo').value = l.videoUrl || ''; $('lesDuration').value = l.duration || ''; $('lesAttach').value = l.attachmentUrl || '';
   $('lesDesc').value = l.description || ''; $('lesPublished').checked = l.published !== false;
-  updatePreview(); openModal('lesModal');
+  updatePreview(); lesVideoHint(); openModal('lesModal');
 };
-$('lesVideo').addEventListener('change', updatePreview);
+$('lesVideo').addEventListener('change', () => { updatePreview(); lesVideoHint(); });
 function updatePreview() {
   const v = MKT.videoEmbed($('lesVideo').value); const p = $('lesPreview');
-  if (!v) { p.style.display = 'none'; p.innerHTML = ''; return; }
+  if (!v || lesUploader.get()) { p.style.display = 'none'; p.innerHTML = ''; return; }
   p.style.display = 'block';
   p.innerHTML = v.type === 'video' ? `<video src="${E(v.src)}" controls></video>` : `<iframe src="${E(v.src)}" allowfullscreen></iframe>`;
 }
 $('lesForm').addEventListener('submit', async e => {
   e.preventDefault(); $('lesErr').classList.remove('show');
-  const id = $('lesId').value;
+  const id = $('lesId').value, old = lessons.find(x => x.id === id);
   const data = {
     title: $('lesTitle').value.trim(), module: $('lesModule').value.trim() || 'عام',
     order: Number($('lesOrder').value) || nextOrder(), videoUrl: $('lesVideo').value.trim(),
     duration: $('lesDuration').value.trim(), attachmentUrl: $('lesAttach').value.trim(),
     description: $('lesDesc').value.trim(), published: $('lesPublished').checked, updatedAt: Date.now()
   };
+  // مصدر الفيديو: رفع جديد / نفس الفيديو المرفوع سابقاً / رابط خارجي
+  const file = lesUploader.get();
+  const keepOld = !file && old && old.bunnyId && data.videoUrl === old.videoUrl;
+  if (!keepOld) Object.assign(data, { videoSource: data.videoUrl ? 'link' : '', bunnyId: null, videoName: null, videoSize: null });
   const btn = $('lesSave'); btn.disabled = true;
   try {
+    if (file) {
+      uploading = true; btn.textContent = 'جاري رفع الفيديو… 0%';
+      const r = await MKTUpload.video(file, data.title, pct => { lesUploader.progress(pct); btn.textContent = `جاري رفع الفيديو… ${pct}%`; });
+      Object.assign(data, { videoUrl: r.url, videoSource: 'upload', bunnyId: r.bunnyId, videoName: file.name, videoSize: file.size });
+    }
     if (id) await db.collection(MKT.LESSONS).doc(id).update(data);
     else await db.collection(MKT.LESSONS).add({ ...data, createdAt: Date.now() });
-    closeModal($('lesForm')); toast(id ? 'تم حفظ الدرس' : 'تمت إضافة الدرس');
+    // الفيديو القديم المرفوع انستبدل → نحذفه من Bunny عشان ما يبقى بدون فايدة
+    if (old && old.bunnyId && old.bunnyId !== data.bunnyId && !keepOld) MKTUpload.deleteVideo(old.bunnyId).catch(err => console.warn(err));
+    uploading = false; lesUploader.clear();
+    closeModal($('lesForm'), true);
+    toast(file ? 'تم رفع الفيديو وحفظ الدرس ✓ (المعالجة تاخذ دقائق)' : id ? 'تم حفظ الدرس' : 'تمت إضافة الدرس');
   } catch (err) { console.error(err); showErr('lesErr', 'تعذّر الحفظ: ' + (err.message || err)); }
-  btn.disabled = false;
+  uploading = false; btn.disabled = false; btn.textContent = 'حفظ الدرس';
 });
 window.togglePublish = async id => {
   const l = lessons.find(x => x.id === id); if (!l) return;
@@ -447,8 +531,11 @@ window.togglePublish = async id => {
 };
 window.deleteLesson = async id => {
   const l = lessons.find(x => x.id === id); if (!l) return;
-  if (!confirm(`حذف الدرس "${l.title}"؟`)) return;
-  await db.collection(MKT.LESSONS).doc(id).delete(); toast('تم حذف الدرس');
+  const extra = l.bunnyId ? '\n\nالفيديو المرفوع لهذا الدرس بينحذف نهائياً من التخزين.' : '';
+  if (!confirm(`حذف الدرس "${l.title}"؟${extra}`)) return;
+  await db.collection(MKT.LESSONS).doc(id).delete();
+  if (l.bunnyId) MKTUpload.deleteVideo(l.bunnyId).catch(err => { console.warn(err); toast('انحذف الدرس، بس تعذّر حذف الفيديو من Bunny'); });
+  toast('تم حذف الدرس');
 };
 /* ── ملفات الكورس ── */
 let courseFiles = [];
@@ -467,7 +554,7 @@ function renderFiles() {
     return `<tr>
       <td style="font-size:1.4rem" title="${E(t.label)}">${t.icon}</td>
       <td><b>${E(f.title)}</b>${f.description ? `<br><small class="muted">${E(f.description)}</small>` : ''}</td>
-      <td><a href="${E(f.url)}" target="_blank" rel="noopener">فتح ↗</a> <small class="muted">${E(t.label)}</small></td>
+      <td><a href="${E(f.url)}" target="_blank" rel="noopener">فتح ↗</a> <small class="muted">${E(t.label)}${f.storagePath ? ' · مرفوع' : ''}${f.size ? ' · ' + MKTUpload.fmtSize(f.size) : ''}</small></td>
       <td>${f.published === false ? '<span class="badge badge-draft">مخفي</span>' : '<span class="badge badge-ok">ظاهر</span>'}</td>
       <td><div class="row-actions">
         <button class="btn btn-ghost btn-sm" ${i === 0 ? 'disabled' : ''} onclick="moveFile('${f.id}',-1)">▲</button>
@@ -481,36 +568,59 @@ function renderFiles() {
     </tr>`; }).join('')).join('');
 }
 function nextFileOrder() { return courseFiles.reduce((m, f) => Math.max(m, f.order || 0), 0) + 10; }
-function fileHint() { const u = $('fileUrl').value.trim(); const t = MKT.fileType(u); $('fileTypeHint').textContent = u ? `النوع: ${t.icon} ${t.label}` : ''; }
+const fileUploader = makeUploader({
+  zone: 'fileUpl', input: 'fileInput', pick: 'filePick', nameEl: 'fileName', bar: 'fileBar',
+  onChange: f => {
+    $('fileUrl').disabled = !!f;
+    if (f && !$('fileTitle').value.trim()) $('fileTitle').value = f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+    fileHint();
+  }
+});
+function fileHint() {
+  const f = fileUploader.get(), u = $('fileUrl').value.trim();
+  const t = MKT.fileType(f ? f.name : u);
+  $('fileTypeHint').textContent = f ? `النوع: ${t.icon} ${t.label} — بينرفع لما تضغط "حفظ الملف"` : u ? `النوع: ${t.icon} ${t.label}` : '';
+}
 $('fileUrl').addEventListener('input', fileHint);
 $('addFileBtn').addEventListener('click', () => {
-  $('fileForm').reset(); $('fileId').value = ''; $('fileErr').classList.remove('show');
+  $('fileForm').reset(); $('fileId').value = ''; $('fileErr').classList.remove('show'); fileUploader.clear();
   $('fileModalTitle').textContent = 'إضافة ملف'; $('fileOrder').value = nextFileOrder(); $('filePublished').checked = true;
   fileHint(); openModal('fileModal');
 });
 window.editFile = id => {
   const f = courseFiles.find(x => x.id === id); if (!f) return;
-  $('fileErr').classList.remove('show'); $('fileModalTitle').textContent = 'تعديل الملف';
+  $('fileErr').classList.remove('show'); $('fileModalTitle').textContent = 'تعديل الملف'; fileUploader.clear();
   $('fileId').value = f.id; $('fileTitle').value = f.title || ''; $('fileUrl').value = f.url || ''; $('fileCat').value = f.category || '';
   $('fileOrder').value = f.order ?? ''; $('fileDesc').value = f.description || ''; $('filePublished').checked = f.published !== false;
   fileHint(); openModal('fileModal');
 };
 $('fileForm').addEventListener('submit', async e => {
   e.preventDefault(); $('fileErr').classList.remove('show');
-  const id = $('fileId').value, url = $('fileUrl').value.trim();
-  if (!/^https?:\/\//i.test(url)) return showErr('fileErr', 'الرابط لازم يبدأ بـ https://');
+  const id = $('fileId').value, old = courseFiles.find(x => x.id === id);
+  const file = fileUploader.get(), url = $('fileUrl').value.trim();
+  if (!file && !url) return showErr('fileErr', 'ارفع ملف من جهازك أو حط رابط');
+  if (!file && !/^https?:\/\//i.test(url)) return showErr('fileErr', 'الرابط لازم يبدأ بـ https://');
   const data = {
     title: $('fileTitle').value.trim(), url, category: $('fileCat').value.trim() || 'عام',
     order: Number($('fileOrder').value) || nextFileOrder(), description: $('fileDesc').value.trim(),
     published: $('filePublished').checked, updatedAt: Date.now()
   };
+  const keepOld = !file && old && old.storagePath && url === old.url;
+  if (!keepOld) Object.assign(data, { storagePath: null, fileName: null, size: null, mime: null });
   const btn = $('fileSave'); btn.disabled = true;
   try {
+    if (file) {
+      uploading = true; btn.textContent = 'جاري رفع الملف… 0%';
+      const r = await MKTUpload.file(file, pct => { fileUploader.progress(pct); btn.textContent = `جاري رفع الملف… ${pct}%`; });
+      Object.assign(data, { url: r.url, storagePath: r.path, fileName: file.name, size: file.size, mime: file.type || '' });
+    }
     if (id) await db.collection(MKT.FILES).doc(id).update(data);
     else await db.collection(MKT.FILES).add({ ...data, createdAt: Date.now() });
-    closeModal($('fileForm')); toast(id ? 'تم حفظ الملف' : 'تمت إضافة الملف');
+    if (old && old.storagePath && old.storagePath !== data.storagePath && !keepOld) MKTUpload.deleteFile(old.storagePath).catch(err => console.warn(err));
+    uploading = false; fileUploader.clear();
+    closeModal($('fileForm'), true); toast(file ? 'تم رفع الملف ✓' : id ? 'تم حفظ الملف' : 'تمت إضافة الملف');
   } catch (err) { console.error(err); showErr('fileErr', 'تعذّر الحفظ: ' + (err.message || err)); }
-  btn.disabled = false;
+  uploading = false; btn.disabled = false; btn.textContent = 'حفظ الملف';
 });
 window.toggleFile = async id => {
   const f = courseFiles.find(x => x.id === id); if (!f) return;
@@ -518,8 +628,11 @@ window.toggleFile = async id => {
 };
 window.deleteFile = async id => {
   const f = courseFiles.find(x => x.id === id); if (!f) return;
-  if (!confirm(`حذف الملف "${f.title}" من الكورس؟ (الملف الأصلي في Drive ما ينحذف)`)) return;
-  await db.collection(MKT.FILES).doc(id).delete(); toast('تم حذف الملف');
+  const extra = f.storagePath ? '\n\nالملف المرفوع بينحذف نهائياً من التخزين.' : '\n\n(الملف الأصلي في Drive أو غيره ما ينحذف)';
+  if (!confirm(`حذف الملف "${f.title}" من الكورس؟${extra}`)) return;
+  await db.collection(MKT.FILES).doc(id).delete();
+  if (f.storagePath) MKTUpload.deleteFile(f.storagePath).catch(err => { console.warn(err); toast('انحذف من الكورس، بس تعذّر حذفه من التخزين'); });
+  toast('تم حذف الملف');
 };
 window.moveFile = async (id, dir) => {
   const flat = MKT.groupBy(courseFiles, 'category').flatMap(g => g.items);
