@@ -41,12 +41,41 @@
   .info h2 { font-size: 1.5rem; margin: 4px 0 12px; }
   .info .desc { white-space: pre-wrap; color: #39406A; }
   .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--gray-200); }
+  /* تبويبات الصفحة */
+  .views { display: flex; gap: 4px; }
+  .views button { background: none; border: 0; color: #C9CFE6; padding: 8px 14px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: .92rem; }
+  .views button.active { background: rgba(255,255,255,.1); color: #fff; }
+  .views button .cnt { font-family: var(--font-en); font-size: .72rem; background: var(--gold-500); color: var(--navy-900); border-radius: 999px; padding: 1px 7px; margin-inline-start: 4px; }
+  .view { display: none; } .view.active { display: block; }
+  /* ملفات الكورس */
+  .files-wrap { max-width: 1280px; margin: 0 auto; padding: 28px 24px 48px; }
+  .files-head { margin-bottom: 22px; }
+  .files-head h2 { font-size: 1.5rem; margin: 6px 0 4px; }
+  .files-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
+  .files-tools .input { max-width: 320px; padding: 10px 14px; }
+  .file-cat { margin-bottom: 28px; }
+  .file-cat h3 { font-size: .95rem; color: var(--navy-700); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .file-cat h3 span { font-family: var(--font-en); font-size: .75rem; color: var(--gray-500); font-weight: 500; }
+  .file-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .file { display: flex; gap: 14px; align-items: flex-start; padding: 18px; text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s; }
+  .file:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(11,19,56,.1); }
+  .file .fi { width: 48px; height: 48px; flex: none; border-radius: 12px; background: var(--navy-100); display: grid; place-items: center; font-size: 1.4rem; }
+  .file .ft { font-weight: 600; line-height: 1.45; }
+  .file .fd { color: var(--gray-500); font-size: .85rem; margin-top: 2px; }
+  .file .fm { margin-top: 8px; display: flex; gap: 8px; align-items: center; font-size: .75rem; }
+  .file .fm .tag { background: var(--gold-100); color: var(--gold-600); padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+  .file .fm .open { color: var(--navy-600); font-weight: 600; }
+  .files-empty { padding: 56px 24px; text-align: center; }
   .welcome { padding: 48px 28px; text-align: center; }
   .welcome img { width: 120px; opacity: .9; margin-bottom: 12px; }
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; padding: 14px; }
     .side { position: static; max-height: none; order: 2; }
     .hdr .who { display: none; }
+    .hdr { flex-wrap: wrap; row-gap: 6px; padding: 10px 14px; }
+    .views { order: 3; width: 100%; }
+    .views button { flex: 1; }
+    .files-wrap { padding: 20px 14px 40px; }
   }
 </style>
 </head>
@@ -54,12 +83,17 @@
 <header>
   <div class="hdr">
     <img src="assets/3b-digital-logo-horizontal-dark-transparent.svg" alt="3B Digital Academy">
+    <nav class="views">
+      <button class="active" data-view="lessons">الدروس</button>
+      <button data-view="files">ملفات الكورس<span class="cnt" id="filesCnt" hidden></span></button>
+    </nav>
     <div class="spacer"></div>
     <div class="who" id="who"></div>
     <button class="btn btn-ghost btn-sm" id="logoutBtn">خروج</button>
   </div>
 </header>
 
+<div class="view active" id="view-lessons">
 <div class="layout">
   <aside class="card side">
     <div class="prog-top"><b>تقدمك في الكورس</b><span class="en" id="progTxt">0 / 0</span></div>
@@ -74,6 +108,20 @@
       <p class="muted">اختر درس من القائمة وابدأ</p>
     </div>
   </main>
+</div>
+</div>
+
+<!-- ═══ ملفات الكورس ═══ -->
+<div class="view" id="view-files">
+  <div class="files-wrap">
+    <div class="files-head">
+      <span class="eyebrow">Course Files</span>
+      <h2>ملفات الكورس</h2>
+      <p class="muted">القوالب والملخصات والأدوات اللي تحتاجها وأنت تطبّق.</p>
+    </div>
+    <div class="files-tools"><input class="input" id="fileSearch" placeholder="ابحث في الملفات..."></div>
+    <div id="filesList"><div class="muted">جاري تحميل الملفات...</div></div>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -103,6 +151,7 @@ async function init() {
     renderList();
     const firstOpen = flat.find(l => !(student.completed || []).includes(l.id)) || flat[0];
     if (firstOpen) openLesson(firstOpen.id);
+    loadFiles();
   } catch (e) {
     console.error(e);
     $('lessonList').innerHTML = '<div class="alert alert-err show">تعذّر تحميل الدروس، حدّث الصفحة</div>';
@@ -170,6 +219,54 @@ async function toggleDone(id) {
     if (!done) toast('ممتاز! كمّل على الدرس الجاي 💪');
     openLesson(id);
   } catch (e) { console.error(e); toast('تعذّر الحفظ، حاول مرة ثانية'); }
+}
+
+/* ═══ تبويبات: الدروس / ملفات الكورس ═══ */
+function showView(v) {
+  document.querySelectorAll('.views button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'view-' + v));
+  history.replaceState(null, '', v === 'files' ? '#files' : location.pathname);
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll('.views button').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+if (location.hash === '#files') showView('files');
+
+/* ═══ ملفات الكورس ═══ */
+let files = [];
+async function loadFiles() {
+  try {
+    const snap = await db.collection(MKT.FILES).get();
+    files = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(f => f.published !== false && f.url);
+    const c = $('filesCnt'); c.textContent = files.length; c.hidden = !files.length;
+    renderFiles();
+  } catch (e) {
+    console.error(e);
+    $('filesList').innerHTML = '<div class="alert alert-err show">تعذّر تحميل الملفات، حدّث الصفحة</div>';
+  }
+}
+$('fileSearch').addEventListener('input', renderFiles);
+function renderFiles() {
+  const q = $('fileSearch').value.trim().toLowerCase();
+  const list = files.filter(f => !q || [f.title, f.description, f.category, MKT.fileType(f.url).label].some(v => String(v || '').toLowerCase().includes(q)));
+  if (!list.length) {
+    $('filesList').innerHTML = `<div class="card files-empty"><div style="font-size:2rem">📁</div><h3 style="margin:8px 0 4px">${files.length ? 'ما فيه نتائج' : 'ما فيه ملفات للحين'}</h3><p class="muted">${files.length ? 'جرّب كلمة ثانية' : 'الملفات بتنضاف هنا أول بأول مع الدروس'}</p></div>`;
+    return;
+  }
+  $('filesList').innerHTML = MKT.groupBy(list, 'category').map(g => `
+    <div class="file-cat">
+      <h3>${MKT.esc(g.name)} <span>${g.items.length}</span></h3>
+      <div class="file-grid">
+        ${g.items.map(f => { const t = MKT.fileType(f.url); return `
+          <a class="card file" href="${MKT.esc(f.url)}" target="_blank" rel="noopener">
+            <span class="fi">${t.icon}</span>
+            <span>
+              <div class="ft">${MKT.esc(f.title)}</div>
+              ${f.description ? `<div class="fd">${MKT.esc(f.description)}</div>` : ''}
+              <div class="fm"><span class="tag">${t.label}</span><span class="open">فتح ↗</span></div>
+            </span>
+          </a>`; }).join('')}
+      </div>
+    </div>`).join('');
 }
 
 if (session) init();

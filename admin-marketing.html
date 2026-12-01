@@ -62,6 +62,7 @@
     <button class="tab active" data-tab="overview">الرئيسية</button>
     <button class="tab" data-tab="students">المتدربين</button>
     <button class="tab" data-tab="lessons">الدروس</button>
+    <button class="tab" data-tab="files">ملفات الكورس</button>
   </nav>
 </header>
 
@@ -108,7 +109,45 @@
       </table>
     </div>
   </section>
+
+  <!-- ═══ ملفات الكورس ═══ -->
+  <section class="panel" id="panel-files">
+    <div class="toolbar">
+      <h2>ملفات الكورس</h2>
+      <button class="btn btn-gold" id="addFileBtn">+ إضافة ملف</button>
+    </div>
+    <div class="note">الملفات تنضاف كرابط (Google Drive، PDF، Canva، Google Sheets…). في Google Drive خل المشاركة "أي شخص لديه الرابط" عشان يفتح للمتدربين.</div>
+    <div class="card tbl-wrap">
+      <table>
+        <thead><tr><th style="width:56px">النوع</th><th>اسم الملف</th><th>الرابط</th><th>الحالة</th><th>الترتيب</th><th>إجراءات</th></tr></thead>
+        <tbody id="fileBody"><tr><td colspan="6" class="empty">جاري التحميل...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
 </main>
+
+<!-- نافذة الملف -->
+<div class="modal-bg" id="fileModal">
+  <div class="modal">
+    <h3 id="fileModalTitle">إضافة ملف</h3>
+    <div class="alert alert-err" id="fileErr"></div>
+    <form id="fileForm">
+      <input type="hidden" id="fileId">
+      <div class="field"><label>اسم الملف *</label><input id="fileTitle" required placeholder="مثال: قالب خطة المحتوى الأسبوعية"></div>
+      <div class="field"><label>رابط الملف *</label><input id="fileUrl" dir="ltr" required placeholder="https://drive.google.com/..."><small id="fileTypeHint"></small></div>
+      <div class="row2">
+        <div class="field"><label>التصنيف</label><input id="fileCat" list="fileCatList" placeholder="مثال: قوالب، ملخصات، أدوات"><datalist id="fileCatList"></datalist></div>
+        <div class="field"><label>الترتيب</label><input id="fileOrder" type="number" dir="ltr"></div>
+      </div>
+      <div class="field"><label>وصف قصير</label><textarea id="fileDesc" rows="2"></textarea></div>
+      <div class="field"><label><input type="checkbox" id="filePublished" checked style="width:auto"> ظاهر للمتدربين</label></div>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-gold" id="fileSave">حفظ الملف</button>
+        <button type="button" class="btn btn-ghost" data-close>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <!-- نافذة المتدرب -->
 <div class="modal-bg" id="stuModal">
@@ -411,6 +450,93 @@ window.deleteLesson = async id => {
   if (!confirm(`حذف الدرس "${l.title}"؟`)) return;
   await db.collection(MKT.LESSONS).doc(id).delete(); toast('تم حذف الدرس');
 };
+/* ── ملفات الكورس ── */
+let courseFiles = [];
+db.collection(MKT.FILES).onSnapshot(snap => {
+  courseFiles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  renderFiles();
+}, err => { console.error(err); $('fileBody').innerHTML = `<tr><td colspan="6" class="empty">تعذّر تحميل الملفات — تأكد من صلاحيات Firestore</td></tr>`; });
+
+function renderFiles() {
+  const groups = MKT.groupBy(courseFiles, 'category');
+  $('fileCatList').innerHTML = groups.map(g => `<option value="${E(g.name)}">`).join('');
+  if (!courseFiles.length) { $('fileBody').innerHTML = `<tr><td colspan="6" class="empty">ما فيه ملفات للحين — اضغط "إضافة ملف"</td></tr>`; return; }
+  const flat = groups.flatMap(g => g.items);
+  $('fileBody').innerHTML = groups.map(g => `<tr class="module-head"><td colspan="6">📂 ${E(g.name)}</td></tr>` + g.items.map(f => {
+    const t = MKT.fileType(f.url), i = flat.indexOf(f);
+    return `<tr>
+      <td style="font-size:1.4rem" title="${E(t.label)}">${t.icon}</td>
+      <td><b>${E(f.title)}</b>${f.description ? `<br><small class="muted">${E(f.description)}</small>` : ''}</td>
+      <td><a href="${E(f.url)}" target="_blank" rel="noopener">فتح ↗</a> <small class="muted">${E(t.label)}</small></td>
+      <td>${f.published === false ? '<span class="badge badge-draft">مخفي</span>' : '<span class="badge badge-ok">ظاهر</span>'}</td>
+      <td><div class="row-actions">
+        <button class="btn btn-ghost btn-sm" ${i === 0 ? 'disabled' : ''} onclick="moveFile('${f.id}',-1)">▲</button>
+        <button class="btn btn-ghost btn-sm" ${i === flat.length - 1 ? 'disabled' : ''} onclick="moveFile('${f.id}',1)">▼</button>
+      </div></td>
+      <td><div class="row-actions">
+        <button class="btn btn-ghost btn-sm" onclick="editFile('${f.id}')">تعديل</button>
+        <button class="btn btn-ghost btn-sm" onclick="toggleFile('${f.id}')">${f.published === false ? 'إظهار' : 'إخفاء'}</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteFile('${f.id}')">حذف</button>
+      </div></td>
+    </tr>`; }).join('')).join('');
+}
+function nextFileOrder() { return courseFiles.reduce((m, f) => Math.max(m, f.order || 0), 0) + 10; }
+function fileHint() { const u = $('fileUrl').value.trim(); const t = MKT.fileType(u); $('fileTypeHint').textContent = u ? `النوع: ${t.icon} ${t.label}` : ''; }
+$('fileUrl').addEventListener('input', fileHint);
+$('addFileBtn').addEventListener('click', () => {
+  $('fileForm').reset(); $('fileId').value = ''; $('fileErr').classList.remove('show');
+  $('fileModalTitle').textContent = 'إضافة ملف'; $('fileOrder').value = nextFileOrder(); $('filePublished').checked = true;
+  fileHint(); openModal('fileModal');
+});
+window.editFile = id => {
+  const f = courseFiles.find(x => x.id === id); if (!f) return;
+  $('fileErr').classList.remove('show'); $('fileModalTitle').textContent = 'تعديل الملف';
+  $('fileId').value = f.id; $('fileTitle').value = f.title || ''; $('fileUrl').value = f.url || ''; $('fileCat').value = f.category || '';
+  $('fileOrder').value = f.order ?? ''; $('fileDesc').value = f.description || ''; $('filePublished').checked = f.published !== false;
+  fileHint(); openModal('fileModal');
+};
+$('fileForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('fileErr').classList.remove('show');
+  const id = $('fileId').value, url = $('fileUrl').value.trim();
+  if (!/^https?:\/\//i.test(url)) return showErr('fileErr', 'الرابط لازم يبدأ بـ https://');
+  const data = {
+    title: $('fileTitle').value.trim(), url, category: $('fileCat').value.trim() || 'عام',
+    order: Number($('fileOrder').value) || nextFileOrder(), description: $('fileDesc').value.trim(),
+    published: $('filePublished').checked, updatedAt: Date.now()
+  };
+  const btn = $('fileSave'); btn.disabled = true;
+  try {
+    if (id) await db.collection(MKT.FILES).doc(id).update(data);
+    else await db.collection(MKT.FILES).add({ ...data, createdAt: Date.now() });
+    closeModal($('fileForm')); toast(id ? 'تم حفظ الملف' : 'تمت إضافة الملف');
+  } catch (err) { console.error(err); showErr('fileErr', 'تعذّر الحفظ: ' + (err.message || err)); }
+  btn.disabled = false;
+});
+window.toggleFile = async id => {
+  const f = courseFiles.find(x => x.id === id); if (!f) return;
+  await db.collection(MKT.FILES).doc(id).update({ published: f.published === false, updatedAt: Date.now() });
+};
+window.deleteFile = async id => {
+  const f = courseFiles.find(x => x.id === id); if (!f) return;
+  if (!confirm(`حذف الملف "${f.title}" من الكورس؟ (الملف الأصلي في Drive ما ينحذف)`)) return;
+  await db.collection(MKT.FILES).doc(id).delete(); toast('تم حذف الملف');
+};
+window.moveFile = async (id, dir) => {
+  const flat = MKT.groupBy(courseFiles, 'category').flatMap(g => g.items);
+  const i = flat.findIndex(f => f.id === id), j = i + dir;
+  if (j < 0 || j >= flat.length) return;
+  const a = flat[i], b = flat[j], ordered = flat.map(f => f.id);
+  const crossing = (a.category || 'عام') !== (b.category || 'عام');
+  if (!crossing) [ordered[i], ordered[j]] = [ordered[j], ordered[i]];
+  const batch = db.batch();
+  ordered.forEach((fid, k) => {
+    const upd = { order: (k + 1) * 10 };
+    if (crossing && fid === a.id) upd.category = b.category || 'عام';
+    batch.update(db.collection(MKT.FILES).doc(fid), upd);
+  });
+  await batch.commit();
+};
+
 // تحريك درس للأعلى/للأسفل. داخل نفس الوحدة: يتبادل مع جاره.
 // على حدود الوحدة: ينتقل للوحدة المجاورة (أول درس فيها أو آخر درس).
 window.moveLesson = async (id, dir) => {

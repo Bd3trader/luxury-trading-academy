@@ -19,6 +19,7 @@ const db = firebase.firestore();
 const MKT = {
   STUDENTS: 'mkt_students',
   LESSONS: 'mkt_lessons',
+  FILES: 'mkt_files',
   SESSION_KEY: 'mktStudent',
   LOGIN_URL: 'https://3btrading.net/marketing/',
 
@@ -59,6 +60,34 @@ const MKT = {
       return { type: 'iframe', src: url.replace('/play/', '/embed/') };
     if (/\.(mp4|webm|m3u8)(\?|$)/i.test(url)) return { type: 'video', src: url };
     return { type: 'iframe', src: url };
+  },
+
+  /* ── نوع الملف من الرابط (للأيقونة والتسمية) ── */
+  fileType(url) {
+    const u = String(url || '').toLowerCase();
+    if (/\.pdf(\?|#|$)/.test(u)) return { icon: '📕', label: 'PDF' };
+    if (/\.(xlsx?|csv)(\?|#|$)/.test(u) || u.includes('docs.google.com/spreadsheets')) return { icon: '📊', label: 'جدول' };
+    if (/\.(docx?|txt)(\?|#|$)/.test(u) || u.includes('docs.google.com/document')) return { icon: '📄', label: 'مستند' };
+    if (/\.(pptx?|key)(\?|#|$)/.test(u) || u.includes('docs.google.com/presentation')) return { icon: '📽️', label: 'عرض' };
+    if (/\.(png|jpe?g|webp|svg|gif)(\?|#|$)/.test(u)) return { icon: '🖼️', label: 'صورة' };
+    if (/\.(zip|rar|7z)(\?|#|$)/.test(u)) return { icon: '🗜️', label: 'ملف مضغوط' };
+    if (/\.(mp4|mov|webm)(\?|#|$)/.test(u)) return { icon: '🎬', label: 'فيديو' };
+    if (u.includes('drive.google.com')) return { icon: '📁', label: 'Google Drive' };
+    if (u.includes('canva.com')) return { icon: '🎨', label: 'قالب Canva' };
+    if (u.includes('notion.')) return { icon: '🗒️', label: 'Notion' };
+    return { icon: '🔗', label: 'رابط' };
+  },
+
+  /* ── ترتيب العناصر وتجميعها (الدروس حسب الوحدة، الملفات حسب التصنيف) ── */
+  groupBy(items, field, fallback = 'عام') {
+    const sorted = [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.createdAt ?? 0) - (b.createdAt ?? 0));
+    const groups = [], map = {};
+    sorted.forEach(it => {
+      const name = String(it[field] || fallback).trim() || fallback;
+      if (!map[name]) { map[name] = { name, items: [] }; groups.push(map[name]); }
+      map[name].items.push(it);
+    });
+    return groups;
   },
 
   /* ── ترتيب الدروس وتجميعها حسب الوحدة ── */
