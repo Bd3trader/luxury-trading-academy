@@ -1119,6 +1119,7 @@ let cache = {
   reviews: { classic: [], advanced: [] },
   strategies: { classic: [], advanced: [] },
   heikinashi: [],
+  sk: { classic: [], advanced: [] },
   sessions: [],
   scheduledSessions: [],
   adminPassword: 'Admin@2025'
@@ -1168,6 +1169,7 @@ async function loadData(){
     cache.strategies.classic = strClassicSnap.docs.map(d=>({id:d.id,...d.data()}));
     cache.strategies.advanced = strAdvancedSnap.docs.map(d=>({id:d.id,...d.data()}));
     cache.heikinashi = heikinashiSnap.docs.map(d=>({id:d.id,...d.data()}));
+    try{ const skS=await db.collection('sk_advanced').orderBy('order').get(); cache.sk.advanced=skS.docs.map(d=>({id:d.id,...d.data()})); }catch(e){ console.warn('sk load',e); }
     cache.sessions = sesSnap.docs.map(d=>({id:d.id,...d.data()}));
     cache.scheduledSessions = schedSnap.docs.map(d=>({id:d.id,...d.data()}));
     if(settingsSnap.exists) cache.adminPassword = settingsSnap.data().password || cache.adminPassword;
@@ -1417,6 +1419,7 @@ function renderSchool(key){
       <button class="sub-tab ${currentSubTab==='liquidity'?'active':''}" onclick="switchSubTab('liquidity',this)">💧 دروس السيولة (${(cache.liquidity&&cache.liquidity[key]||[]).length})</button>
       <button class="sub-tab ${currentSubTab==='reviews'?'active':''}" onclick="switchSubTab('reviews',this)">🎥 المراجعات (${(cache.reviews&&cache.reviews[key]||[]).length})</button>
       <button class="sub-tab ${currentSubTab==='strategies'?'active':''}" onclick="switchSubTab('strategies',this)">📐 الاستراتيجيات (${(cache.strategies&&cache.strategies[key]||[]).length})</button>
+      ${key==='advanced'?`<button class="sub-tab ${currentSubTab==='sk'?'active':''}" onclick="switchSubTab('sk',this)">🎯 مدرسة الإسكي (${(cache.sk.advanced||[]).length})</button>`:''}
       <button class="sub-tab ${currentSubTab==='heikinashi'?'active':''}" onclick="switchSubTab('heikinashi',this)">🕯️ هايكناشي (${(cache.heikinashi||[]).length})</button>
     </div>
     <div id="schoolSubContent"></div>`;
@@ -1517,8 +1520,8 @@ function renderSubTab(key, tab){
             <button class="action-btn btn-del" onclick="deleteSection('${key}','heikinashi','${l.id}')">🗑</button>
           </div>`).join('')}
       </div>`;
-  } else if(tab==='liquidity' || tab==='reviews' || tab==='strategies'){
-    const labelMap = {liquidity:'💧 دروس السيولة', reviews:'🎥 المراجعات', strategies:'📐 الاستراتيجيات'};
+  } else if(tab==='liquidity' || tab==='reviews' || tab==='strategies' || tab==='sk'){
+    const labelMap = {liquidity:'💧 دروس السيولة', reviews:'🎥 المراجعات', strategies:'📐 الاستراتيجيات', sk:'🎯 مدرسة الإسكي'};
     const addLabel = tab==='liquidity'?'+ إضافة محتوى':'+ إضافة فيديو';
     const items = (cache[tab]&&cache[tab][key]||[]).sort((a,b)=>a.order-b.order);
     const typeIcon = it => it.type==='image'?'🖼️':it.type==='file'?'📄':'🎬';
@@ -1906,7 +1909,7 @@ let currentSectionType = null;
 let pendingSectionFile = null;
 let pendingThumbFile = null;
 
-const secLabels = {liquidity:'💧 دروس السيولة', reviews:'🎥 المراجعات', strategies:'📐 الاستراتيجيات'};
+const secLabels = {liquidity:'💧 دروس السيولة', reviews:'🎥 المراجعات', strategies:'📐 الاستراتيجيات', sk:'🎯 مدرسة الإسكي'};
 
 function onSvTypeChange(){
   const t = document.getElementById('sv-type').value;

@@ -1163,6 +1163,7 @@ async function loadFirestoreContent(){
     tasks.push(db.collection('liquidity_advanced').orderBy('order').get().then(s=>{firestoreContent.content.advanced.liquidity=s.docs.map(d=>({id:d.id,...d.data()}));}));
     tasks.push(db.collection('reviews_advanced').orderBy('order').get().then(s=>{firestoreContent.content.advanced.reviews=s.docs.map(d=>({id:d.id,...d.data()}));}));
     tasks.push(db.collection('strategies_advanced').orderBy('order').get().then(s=>{firestoreContent.content.advanced.strategies=s.docs.map(d=>({id:d.id,...d.data()}));}));
+    tasks.push(db.collection('sk_advanced').orderBy('order').get().then(s=>{firestoreContent.content.advanced.sk=s.docs.map(d=>({id:d.id,...d.data()}));}));
     tasks.push(db.collection('heikinashi').orderBy('order').get().then(s=>{const arr=s.docs.map(d=>({id:d.id,...d.data()})); firestoreContent.content.classic.heikinashi=arr; firestoreContent.content.advanced.heikinashi=arr;}));
   }
   tasks.push(db.collection('scheduled_sessions').get().then(s=>{firestoreContent.scheduledSessions=s.docs.map(d=>({id:d.id,...d.data()}));}));
@@ -1171,7 +1172,7 @@ async function loadFirestoreContent(){
   const canSee=i=>!Array.isArray(i.allowedUsers)||!i.allowedUsers.length||i.allowedUsers.includes(sub.id);
   ['classic','advanced'].forEach(k=>{
     const c=firestoreContent.content[k];
-    ['lectures','books','images','liquidity','reviews','strategies','heikinashi'].forEach(f=>{ if(Array.isArray(c[f])) c[f]=c[f].filter(canSee); });
+    ['lectures','books','images','liquidity','reviews','strategies','heikinashi','sk'].forEach(f=>{ if(Array.isArray(c[f])) c[f]=c[f].filter(canSee); });
   });
 }
 
@@ -1484,6 +1485,7 @@ function renderSchools(){
                <button class="sc-sec-btn" onclick="openSection('${key}','liquidity',this)">دروس السيولة</button>
                <button class="sc-sec-btn" onclick="openSection('${key}','strategies',this)">الاستراتيجيات والمؤشرات</button>
                <button class="sc-sec-btn" onclick="openSection('${key}','heikinashi',this)">🕯️ مدرسة الهايكناشي</button>
+               ${(d?.content?.[key]?.sk||[]).length?`<button class="sc-sec-btn" onclick="openSection('${key}','sk',this)">🎯 مدرسة الإسكي</button>`:''}
                <button class="sc-sec-btn" onclick="openSection('${key}','reviews',this)" style="grid-column:1/-1">المحاضرات والمراجعات</button>
              </div>`
           :`<button class="sc-btn-locked">غير متاح — تواصل مع المسؤول</button>`
@@ -1531,6 +1533,7 @@ const sectionMeta={
   liquidity:{name:'دروس السيولة',icon:'💧'},
   strategies:{name:'الاستراتيجيات والمؤشرات',icon:'📐'},
   heikinashi:{name:'مدرسة الهايكناشي',icon:'🕯️'},
+  sk:{name:'مدرسة الإسكي',icon:'🎯'},
   reviews:{name:'المحاضرات والمراجعات',icon:'🎥'}
 };
 
@@ -1562,7 +1565,7 @@ function openSection(key,sec,btn){
     key==='advanced'
       ? [...(firestoreContent.content?.classic?.strategies||[]), ...(firestoreContent.content?.advanced?.strategies||[])]
       : (firestoreContent.content?.[key]?.strategies||[])
-  ) : sec==='heikinashi' ? (firestoreContent.content?.[key]?.heikinashi||[]) : null;
+  ) : sec==='heikinashi' ? (firestoreContent.content?.[key]?.heikinashi||[]) : sec==='sk' ? (firestoreContent.content?.[key]?.sk||[]) : null;
   const firestoreFlat = flatArr || (sec==='liquidity'||sec==='reviews' ? secObj : null);
 
   if(stratArr && stratArr.length>0){
