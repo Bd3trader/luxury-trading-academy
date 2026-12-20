@@ -1167,6 +1167,12 @@ async function loadFirestoreContent(){
   }
   tasks.push(db.collection('scheduled_sessions').get().then(s=>{firestoreContent.scheduledSessions=s.docs.map(d=>({id:d.id,...d.data()}));}));
   await Promise.all(tasks).catch(console.error);
+  // إخفاء المحتوى المخصص لأشخاص معينين عن بقية المشتركين
+  const canSee=i=>!Array.isArray(i.allowedUsers)||!i.allowedUsers.length||i.allowedUsers.includes(sub.id);
+  ['classic','advanced'].forEach(k=>{
+    const c=firestoreContent.content[k];
+    ['lectures','books','images','liquidity','reviews','strategies','heikinashi'].forEach(f=>{ if(Array.isArray(c[f])) c[f]=c[f].filter(canSee); });
+  });
 }
 
 function migrateAndSync(){

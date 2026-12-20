@@ -111,6 +111,17 @@
     .btn-primary:hover{box-shadow:0 8px 24px rgba(184,134,11,.45);transform:translateY(-1px)}
     .btn-secondary{display:inline-flex;align-items:center;gap:6px;padding:11px 22px;background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;font-weight:700;font-size:.88rem;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;transition:all .2s}
     .btn-secondary:hover{border-color:var(--gold);color:var(--gold)}
+    .acc-pick{padding:0 24px 16px}
+    .acc-box{border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;background:#fafbfc}
+    .acc-modes{display:flex;gap:8px;margin-bottom:8px}
+    .acc-modes label{flex:1;display:flex;align-items:center;gap:6px;padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;font-weight:700;font-size:.84rem;background:#fff}
+    .acc-modes label.on{border-color:var(--gold);background:rgba(212,160,60,.08);color:var(--gold)}
+    .acc-list{max-height:170px;overflow:auto;border:1px solid var(--border);border-radius:8px;background:#fff;margin:6px 0}
+    .acc-row{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:.82rem;cursor:pointer;border-bottom:1px solid #f1f5f9}
+    .acc-row small{color:#94a3b8;direction:ltr}
+    .acc-mini{padding:6px 12px;border:1.5px solid var(--border);border-radius:8px;background:#fff;font-family:'Cairo',sans-serif;font-size:.76rem;font-weight:700;cursor:pointer}
+    .acc-mini:hover{border-color:var(--gold);color:var(--gold)}
+
     .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;align-items:center;justify-content:center;padding:16px}
     .modal-overlay.show{display:flex;animation:fadeIn .2s ease}
     .modal{background:var(--white);border-radius:20px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.2)}
@@ -685,6 +696,7 @@
         <input type="text" id="l-driveurl" placeholder="https://youtu.be/... أو https://drive.google.com/..." dir="ltr" style="font-size:.88rem"/>
       </div>
     </div>
+    <div class="acc-pick" data-p="lec"></div>
     <div class="modal-footer">
       <button class="btn-secondary" onclick="closeModal('lectureModal')">إلغاء</button>
       <button class="btn-primary" id="saveLecBtn" onclick="saveLecture()">💾 حفظ المحاضرة</button>
@@ -724,6 +736,7 @@
         </label>
       </div>
     </div>
+    <div class="acc-pick" data-p="book"></div>
     <div class="modal-footer">
       <button class="btn-secondary" onclick="closeModal('bookModal')">إلغاء</button>
       <button class="btn-primary" id="saveBookBtn" onclick="saveBook()">💾 حفظ</button>
@@ -755,6 +768,7 @@
         </label>
       </div>
     </div>
+    <div class="acc-pick" data-p="img"></div>
     <div class="modal-footer">
       <button class="btn-secondary" onclick="closeModal('imageModal')">إلغاء</button>
       <button class="btn-primary" id="saveImgBtn" onclick="saveImage()">💾 حفظ الصورة</button>
@@ -806,6 +820,7 @@
         </div>
       </div>
     </div>
+    <div class="acc-pick" data-p="sec"></div>
     <div class="modal-footer">
       <button class="btn-secondary" onclick="closeModal('sectionModal')">إلغاء</button>
       <button class="btn-primary" id="saveSectionBtn" onclick="saveSection()">💾 حفظ</button>
@@ -1612,6 +1627,7 @@ function resetLectureVideo(){
 }
 
 function openAddLecture(key){
+  accInit('lec');
   document.getElementById('lectureModalTitle').textContent = 'إضافة محاضرة جديدة';
   document.getElementById('editLectureId').value = '';
   document.getElementById('editLectureSchool').value = key;
@@ -1624,6 +1640,7 @@ function openAddLecture(key){
 function openEditLecture(key, id){
   const l = (cache.lectures[key]||[]).find(x=>x.id===id);
   if(!l) return;
+  accInit('lec', l.allowedUsers||[]);
   document.getElementById('lectureModalTitle').textContent = 'تعديل المحاضرة';
   document.getElementById('editLectureId').value = id;
   document.getElementById('editLectureSchool').value = key;
@@ -1637,6 +1654,7 @@ function openEditLecture(key, id){
 }
 
 async function saveLecture(){
+  if(!accValid('lec')) return;
   const key = document.getElementById('editLectureSchool').value;
   const order = parseInt(document.getElementById('l-order').value);
   const title = document.getElementById('l-title').value.trim();
@@ -1675,7 +1693,7 @@ async function saveLecture(){
   if(!fileURL){ toast('يرجى رفع فيديو أو إدخال رابط','error'); btn.disabled=false; btn.textContent='💾 حفظ المحاضرة'; return; }
 
   const today = new Date().toISOString().slice(0,10);
-  const data = {order, title, desc, duration, fileURL, date: today};
+  const data = {order, title, desc, duration, fileURL, date: today, ...accGet('lec')};
   try {
     if(editId){
       await db.collection('lectures_'+key).doc(editId).update(data);
@@ -1704,6 +1722,7 @@ async function deleteLecture(key, id){
 
 /* ── Book CRUD ── */
 function openAddBook(key){
+  accInit('book');
   document.getElementById('bookModalTitle').textContent = 'إضافة كتاب / ملخص';
   document.getElementById('editBookId').value = '';
   document.getElementById('editBookSchool').value = key;
@@ -1719,6 +1738,7 @@ function openAddBook(key){
 function openEditBook(key, id){
   const b = (cache.books[key]||[]).find(x=>x.id===id);
   if(!b) return;
+  accInit('book', b.allowedUsers||[]);
   document.getElementById('bookModalTitle').textContent = 'تعديل الكتاب / الملخص';
   document.getElementById('editBookId').value = id;
   document.getElementById('editBookSchool').value = key;
@@ -1735,6 +1755,7 @@ function openEditBook(key, id){
 }
 
 async function saveBook(){
+  if(!accValid('book')) return;
   const key = document.getElementById('editBookSchool').value;
   const order = parseInt(document.getElementById('b-order').value);
   const title = document.getElementById('b-title').value.trim();
@@ -1758,7 +1779,7 @@ async function saveBook(){
   }
 
   const today = new Date().toISOString().slice(0,10);
-  const data = {order, type, title, desc, fileURL, date: today};
+  const data = {order, type, title, desc, fileURL, date: today, ...accGet('book')};
   try {
     if(editId){
       await db.collection('books_'+key).doc(editId).update(data);
@@ -1798,6 +1819,7 @@ function handleImageFile(input){
 }
 
 function openAddImage(key){
+  accInit('img');
   document.getElementById('imageModalTitle').textContent = 'إضافة صورة جديدة';
   document.getElementById('editImageId').value = '';
   document.getElementById('editImageSchool').value = key;
@@ -1812,6 +1834,7 @@ function openAddImage(key){
 function openEditImage(key, id){
   const img = (cache.images[key]||[]).find(x=>x.id===id);
   if(!img) return;
+  accInit('img', img.allowedUsers||[]);
   document.getElementById('imageModalTitle').textContent = 'تعديل الصورة';
   document.getElementById('editImageId').value = id;
   document.getElementById('editImageSchool').value = key;
@@ -1827,6 +1850,7 @@ function openEditImage(key, id){
 }
 
 async function saveImage(){
+  if(!accValid('img')) return;
   const key = document.getElementById('editImageSchool').value;
   const order = parseInt(document.getElementById('i-order').value);
   const title = document.getElementById('i-title').value.trim();
@@ -1848,7 +1872,7 @@ async function saveImage(){
     fileURL=old?.fileURL||'';
   }
 
-  const data = {order, title, desc, fileURL};
+  const data = {order, title, desc, fileURL, ...accGet('img')};
   try {
     if(editId){
       await db.collection('images_'+key).doc(editId).update(data);
@@ -1906,6 +1930,7 @@ function onSvTypeChange(){
 }
 
 function openAddSection(key, secType){
+  accInit('sec');
   editingSectionId = null;
   currentSectionType = secType;
   document.getElementById('secModalTitle').textContent = 'إضافة — '+(secLabels[secType]||'🕯️ هايكناشي');
@@ -1929,6 +1954,7 @@ function openEditSection(key, secType, id){
   const cacheArr2 = secType==='heikinashi' ? cache.heikinashi : (cache[secType][key]||[]);
   const item = cacheArr2.find(x=>x.id===id);
   if(!item) return;
+  accInit('sec', item.allowedUsers||[]);
   editingSectionId = id;
   currentSectionType = secType;
   document.getElementById('secModalTitle').textContent = 'تعديل — '+secLabels[secType];
@@ -1977,6 +2003,7 @@ function handleThumbFile(input){
 }
 
 async function saveSection(){
+  if(!accValid('sec')) return;
   const key = currentSchool;
   const secType = currentSectionType;
   const title = document.getElementById('sv-title').value.trim();
@@ -2021,7 +2048,7 @@ async function saveSection(){
         document.getElementById('sv-thumb-progress'));
       pendingThumbFile = null;
     }
-    const data = {title, order, duration, type, fileURL, updatedAt: Date.now()};
+    const data = {title, order, duration, type, fileURL, updatedAt: Date.now(), ...accGet('sec')};
     if(secType==='heikinashi') data.thumbnailURL = thumbnailURL;
     const colName = secType==='heikinashi' ? 'heikinashi' : secType+'_'+key;
     const cacheTarget = secType==='heikinashi' ? cache.heikinashi : cache[secType][key];
@@ -2054,6 +2081,82 @@ async function deleteSection(key, secType, id){
   toast('🗑 تم الحذف','error');
 }
 
+
+
+/* ═══ Content Access Control (من يشوف المحتوى) ═══ */
+const accState={};
+let accGroup=null;
+async function accLoadGroup(){
+  if(accGroup) return accGroup;
+  try{ const d=await db.collection('settings').doc('access_group').get(); accGroup=d.exists?{ids:[],auto:false,...d.data()}:{ids:[],auto:false}; }
+  catch(e){ accGroup={ids:[],auto:false}; }
+  return accGroup;
+}
+async function accInit(p, allowed){
+  await accLoadGroup();
+  let restricted=false, ids=[];
+  if(Array.isArray(allowed) && allowed.length){ restricted=true; ids=[...allowed]; }
+  else if(allowed===undefined && accGroup.auto && accGroup.ids.length){ restricted=true; ids=[...accGroup.ids]; }
+  accState[p]={restricted, sel:new Set(ids), q:''};
+  accRender(p);
+}
+function accEsc(t){ return String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function accRender(p){
+  const host=document.querySelector('.acc-pick[data-p="'+p+'"]'); if(!host) return;
+  const st=accState[p]; const q=st.q.trim().toLowerCase();
+  const subs=(cache.subscribers||[]).filter(x=>!q||(x.name||'').toLowerCase().includes(q)||(x.email||'').toLowerCase().includes(q)||(x.username||'').toLowerCase().includes(q));
+  const rows=subs.map(x=>`<label class="acc-row"><input type="checkbox" ${st.sel.has(x.id)?'checked':''} onchange="accToggle('${p}','${x.id}',this.checked)"/><span>${accEsc(x.name)}</span><small>${accEsc(x.email||x.username||'')}</small></label>`).join('')||'<div style="padding:10px;color:#94a3b8;font-size:.8rem">لا نتائج</div>';
+  host.innerHTML=`<div class="acc-box">
+    <div style="font-weight:800;font-size:.86rem;margin-bottom:8px">👥 من يقدر يشوف هذا المحتوى؟</div>
+    <div class="acc-modes">
+      <label class="${st.restricted?'':'on'}"><input type="radio" name="accm-${p}" ${st.restricted?'':'checked'} onchange="accMode('${p}',false)"/> 🌐 كل المشتركين</label>
+      <label class="${st.restricted?'on':''}"><input type="radio" name="accm-${p}" ${st.restricted?'checked':''} onchange="accMode('${p}',true)"/> 🔒 أشخاص محددين فقط</label>
+    </div>
+    ${st.restricted?`
+      <input type="text" placeholder="🔍 ابحث بالاسم أو الإيميل..." value="${accEsc(st.q)}" oninput="accSearch('${p}',this.value)" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:'Cairo',sans-serif;font-size:.82rem"/>
+      <div class="acc-list">${rows}</div>
+      <textarea id="acc-emails-${p}" rows="2" dir="ltr" placeholder="أو الصق إيميلات (واحد في كل سطر أو مفصولة بفاصلة)" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:.8rem"></textarea>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center">
+        <button type="button" class="acc-mini" onclick="accAddEmails('${p}')">➕ إضافة الإيميلات</button>
+        <button type="button" class="acc-mini" onclick="accUseGroup('${p}')">📥 استخدام المجموعة الخاصة (${accGroup.ids.length})</button>
+        <button type="button" class="acc-mini" onclick="accSaveGroup('${p}')">💾 حفظ الاختيار كمجموعة خاصة</button>
+        <span style="margin-right:auto;font-size:.78rem;font-weight:800;color:var(--gold)">المختارون: ${st.sel.size}</span>
+      </div>
+      <label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:.78rem;color:#475569;cursor:pointer"><input type="checkbox" ${accGroup.auto?'checked':''} onchange="accAuto(this.checked)"/> تفعيل المجموعة الخاصة تلقائياً لأي محتوى جديد</label>
+    `:`<div style="font-size:.76rem;color:#94a3b8">المحتوى يظهر لجميع المشتركين في المدرسة.</div>`}
+  </div>`;
+}
+function accMode(p,r){ accState[p].restricted=r; accRender(p); }
+function accToggle(p,id,on){ on?accState[p].sel.add(id):accState[p].sel.delete(id); accRender(p); }
+function accSearch(p,v){ accState[p].q=v; accRender(p); const i=document.querySelector('.acc-pick[data-p="'+p+'"] input[type=text]'); if(i){i.focus(); i.setSelectionRange(v.length,v.length);} }
+function accAddEmails(p){
+  const t=document.getElementById('acc-emails-'+p).value;
+  const list=t.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+  const miss=[];
+  list.forEach(e=>{ const m=(cache.subscribers||[]).find(x=>(x.email||'').toLowerCase()===e); if(m) accState[p].sel.add(m.id); else miss.push(e); });
+  accRender(p);
+  if(miss.length) toast('إيميلات غير مسجّلة كمشتركين: '+miss.join(', '),'error'); else if(list.length) toast('✅ تمت الإضافة');
+}
+function accUseGroup(p){ accGroup.ids.forEach(i=>accState[p].sel.add(i)); accRender(p); }
+async function accSaveGroup(p){
+  accGroup.ids=[...accState[p].sel];
+  await db.collection('settings').doc('access_group').set({ids:accGroup.ids,auto:!!accGroup.auto},{merge:true});
+  toast('✅ تم حفظ المجموعة الخاصة'); accRender(p);
+}
+async function accAuto(on){
+  accGroup.auto=on;
+  await db.collection('settings').doc('access_group').set({ids:accGroup.ids,auto:on},{merge:true});
+  toast(on?'✅ المجموعة الخاصة ستُطبَّق تلقائياً على المحتوى الجديد':'تم إيقاف التطبيق التلقائي');
+}
+function accGet(p){
+  const st=accState[p]; if(!st||!st.restricted) return {allowedUsers:[]};
+  return {allowedUsers:[...st.sel]};
+}
+function accValid(p){
+  const st=accState[p];
+  if(st&&st.restricted&&!st.sel.size){ toast('اختر شخصاً واحداً على الأقل أو اجعل المحتوى لكل المشتركين','error'); return false; }
+  return true;
+}
 
 /* ═══ Messages ═══ */
 async function renderMessages(){
