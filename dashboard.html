@@ -1485,7 +1485,7 @@ function renderSchools(){
                <button class="sc-sec-btn" onclick="openSection('${key}','liquidity',this)">دروس السيولة</button>
                <button class="sc-sec-btn" onclick="openSection('${key}','strategies',this)">الاستراتيجيات والمؤشرات</button>
                <button class="sc-sec-btn" onclick="openSection('${key}','heikinashi',this)">🕯️ مدرسة الهايكناشي</button>
-               ${(d?.content?.[key]?.sk||[]).length?`<button class="sc-sec-btn" onclick="openSection('${key}','sk',this)">🎯 مدرسة الإسكي</button>`:''}
+               ${(d?.content?.[key]?.sk||[]).length?`<button class="sc-sec-btn" onclick="openSection('${key}','sk',this)">🎯 SK System</button>`:''}
                <button class="sc-sec-btn" onclick="openSection('${key}','reviews',this)" style="grid-column:1/-1">المحاضرات والمراجعات</button>
              </div>`
           :`<button class="sc-btn-locked">غير متاح — تواصل مع المسؤول</button>`
@@ -1533,7 +1533,7 @@ const sectionMeta={
   liquidity:{name:'دروس السيولة',icon:'💧'},
   strategies:{name:'الاستراتيجيات والمؤشرات',icon:'📐'},
   heikinashi:{name:'مدرسة الهايكناشي',icon:'🕯️'},
-  sk:{name:'مدرسة الإسكي',icon:'🎯'},
+  sk:{name:'SK System',icon:'🎯'},
   reviews:{name:'المحاضرات والمراجعات',icon:'🎥'}
 };
 
