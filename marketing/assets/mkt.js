@@ -62,6 +62,59 @@ const MKT = {
     return { type: 'iframe', src: url };
   },
 
+  /* ── مشغل الدروس عالي الجودة (فيديوهات Bunny) ──
+     مشغل Bunny المضمّن ينزّل الجودة لـ 240p أحياناً ويطلع الدرس مغبّش.
+     هنا نبدأ بأعلى جودة ونمنع أي جودة تحت MIN_HEIGHT. إذا فشل نرجع لمشغل Bunny. ── */
+  BUNNY_CDN: 'https://vz-6ff2b04c-352.b-cdn.net',
+  MIN_HEIGHT: 720,
+  bunnyId(url) {
+    const m = String(url || '').match(/iframe\.mediadelivery\.net\/(?:embed|play)\/698050\/([0-9a-f-]{36})/i);
+    return m ? m[1] : null;
+  },
+  _hls: null,
+  stopVideo() { if (MKT._hls) { MKT._hls.destroy(); MKT._hls = null; } },
+  // يحط المشغل المناسب داخل العنصر. يرجع false إذا ما فيه فيديو
+  mountVideo(box, url) {
+    MKT.stopVideo();
+    box.innerHTML = '';
+    const v = MKT.videoEmbed(url);
+    if (!v) return false;
+    const iframe = () => {
+      MKT.stopVideo();
+      box.innerHTML = `<iframe src="${MKT.esc(v.src)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
+    };
+    const id = MKT.bunnyId(url);
+    if (!id && v.type === 'iframe') { iframe(); return true; }
+    const video = document.createElement('video');
+    video.controls = true; video.playsInline = true; video.setAttribute('controlsList', 'nodownload');
+    box.appendChild(video);
+    if (!id) { video.src = v.src; return true; }
+    const base = `${MKT.BUNNY_CDN}/${id}`;
+    video.poster = `${base}/thumbnail.jpg`;
+    if (window.Hls && Hls.isSupported()) {
+      const hls = MKT._hls = new Hls({ autoStartLoad: false, maxBufferLength: 60 });
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        const best = Math.max(...hls.levels.map(l => l.height));
+        const min = Math.min(MKT.MIN_HEIGHT, best);
+        for (let i = hls.levels.length - 1; i >= 0; i--) if (hls.levels[i].height < min) hls.removeLevel(i);
+        hls.startLevel = hls.levels.length - 1;
+        hls.startLoad();
+      });
+      let recovered = false;
+      hls.on(Hls.Events.ERROR, (e, d) => {
+        if (!d.fatal || MKT._hls !== hls) return;
+        if (d.type === Hls.ErrorTypes.MEDIA_ERROR && !recovered) { recovered = true; hls.recoverMediaError(); return; }
+        iframe();
+      });
+      hls.loadSource(`${base}/playlist.m3u8`);
+      hls.attachMedia(video);
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.addEventListener('error', iframe, { once: true });
+      video.src = `${base}/1080p/video.m3u8`;
+    } else iframe();
+    return true;
+  },
+
   /* ── نوع الملف من الرابط (للأيقونة والتسمية) ── */
   fileType(url) {
     const u = String(url || '').toLowerCase();

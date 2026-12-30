@@ -127,7 +127,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-<script src="assets/mkt.js?v=20261201b"></script>
+<script src="assets/hls.light.min.js?v=1.6.6"></script>
+<script src="assets/mkt.js?v=20261231a"></script>
 <script>
 const $ = id => document.getElementById(id);
 const session = JSON.parse(sessionStorage.getItem(MKT.SESSION_KEY) || 'null');
@@ -186,14 +187,10 @@ function updateProgress() {
 function openLesson(id) {
   const l = flat.find(x => x.id === id); if (!l) return;
   currentId = id;
-  const v = MKT.videoEmbed(l.videoUrl);
-  const media = !v ? '<div class="empty">فيديو هذا الدرس بيتوفر قريباً</div>'
-    : v.type === 'video' ? `<video src="${MKT.esc(v.src)}" controls controlsList="nodownload" playsinline></video>`
-    : `<iframe src="${MKT.esc(v.src)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
   const done = (student.completed || []).includes(id);
   const idx = flat.indexOf(l);
   $('player').innerHTML = `
-    <div class="video">${media}</div>
+    <div class="video" id="videoBox"></div>
     <div class="info">
       <div class="mod">${MKT.esc(l.module || '')}</div>
       <h2>${MKT.esc(l.title)}</h2>
@@ -204,6 +201,7 @@ function openLesson(id) {
         ${idx < flat.length - 1 ? `<button class="btn btn-navy" id="nextBtn">الدرس التالي ←</button>` : ''}
       </div>
     </div>`;
+  if (!MKT.mountVideo($('videoBox'), l.videoUrl)) $('videoBox').innerHTML = '<div class="empty">فيديو هذا الدرس بيتوفر قريباً</div>';
   $('doneBtn').addEventListener('click', () => toggleDone(id));
   $('nextBtn')?.addEventListener('click', () => openLesson(flat[idx + 1].id));
   renderList();

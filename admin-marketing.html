@@ -257,7 +257,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-<script src="marketing/assets/mkt.js?v=20261201b"></script>
+<script src="marketing/assets/hls.light.min.js?v=1.6.6"></script>
+<script src="marketing/assets/mkt.js?v=20261231a"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@3.1.0/dist/tus.min.js"></script>
 <script src="marketing/assets/mkt-upload-config.js?v=20261201b"></script>
 <script src="marketing/assets/mkt-upload.js?v=20261201b"></script>
@@ -490,10 +491,10 @@ window.editLesson = id => {
 };
 $('lesVideo').addEventListener('change', () => { updatePreview(); lesVideoHint(); });
 function updatePreview() {
-  const v = MKT.videoEmbed($('lesVideo').value); const p = $('lesPreview');
-  if (!v || lesUploader.get()) { p.style.display = 'none'; p.innerHTML = ''; return; }
-  p.style.display = 'block';
-  p.innerHTML = v.type === 'video' ? `<video src="${E(v.src)}" controls></video>` : `<iframe src="${E(v.src)}" allowfullscreen></iframe>`;
+  const p = $('lesPreview');
+  p.style.display = 'none';
+  if (lesUploader.get()) { MKT.stopVideo(); p.innerHTML = ''; return; }
+  if (MKT.mountVideo(p, $('lesVideo').value)) p.style.display = 'block';
 }
 $('lesForm').addEventListener('submit', async e => {
   e.preventDefault(); $('lesErr').classList.remove('show');
