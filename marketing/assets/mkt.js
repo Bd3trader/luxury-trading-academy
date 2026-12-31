@@ -72,7 +72,36 @@ const MKT = {
     return m ? m[1] : null;
   },
   _hls: null,
-  stopVideo() { if (MKT._hls) { MKT._hls.destroy(); MKT._hls = null; } },
+  _speedBar: null,
+  stopVideo() {
+    if (MKT._hls) { MKT._hls.destroy(); MKT._hls = null; }
+    if (MKT._speedBar) { MKT._speedBar.remove(); MKT._speedBar = null; }
+  },
+  // أزرار سرعة الفيديو تحت المشغل. السرعة المختارة تنحفظ لباقي الدروس
+  SPEEDS: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2],
+  speedBar(box, video) {
+    let saved = 1;
+    try { saved = Number(localStorage.getItem('mktSpeed')) || 1; } catch (e) {}
+    const bar = MKT._speedBar = document.createElement('div');
+    bar.className = 'speedbar';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'سرعة الفيديو');
+    bar.innerHTML = '<span>السرعة</span><div>' + MKT.SPEEDS.map(r => `<button type="button" data-r="${r}">${r}x</button>`).join('') + '</div>';
+    const mark = () => bar.querySelectorAll('button').forEach(b => {
+      const on = Number(b.dataset.r) === video.playbackRate;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    });
+    const set = r => { video.defaultPlaybackRate = r; video.playbackRate = r; mark(); };
+    bar.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      set(Number(b.dataset.r));
+      try { localStorage.setItem('mktSpeed', b.dataset.r); } catch (e) {}
+    });
+    video.addEventListener('ratechange', mark);
+    box.after(bar);
+    set(MKT.SPEEDS.includes(saved) ? saved : 1);
+  },
   // يحط المشغل المناسب داخل العنصر. يرجع false إذا ما فيه فيديو
   mountVideo(box, url) {
     MKT.stopVideo();
@@ -88,6 +117,7 @@ const MKT = {
     const video = document.createElement('video');
     video.controls = true; video.playsInline = true; video.setAttribute('controlsList', 'nodownload');
     box.appendChild(video);
+    MKT.speedBar(box, video);
     if (!id) { video.src = v.src; return true; }
     const base = `${MKT.BUNNY_CDN}/${id}`;
     video.poster = `${base}/thumbnail.jpg`;
